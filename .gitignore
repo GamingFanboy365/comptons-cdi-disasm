@@ -1,0 +1,9 @@
+# Never commit disc data or anything extracted from it.
+*.bin
+*.cue
+*.chd
+*.7z
+/disc/
+/out/
+/extracted/
+__pycache__/

@@ -1,0 +1,18 @@
+CDispatch..Dispatch	Main event pump: pointer down goes to the controls, then to the current screen's DoClick; pointer up to the controls; otherwise idle. Dims the screen after a period without input.
+CDispatch..GoBack	Pops the history stack and restarts the screen now on top; returns 0 if there is none.
+CME..DimScreen	Screen saver: lowers both planes' contribution to 10, waits for an event or pointer movement, restores 63.
+CME..DrawFrame	Draws N nested frames with GpFrame2, growing the rectangle by one pixel each time.
+CFMV..Stop	Aborts MPEG video, MPEG audio and the disc play. Never reached with an object: see docs/unused.md.
+CFMV..IsPlayFinished	Returns the "finished" field of an MPEG player object.
+CFMV..Continue	Resumes a paused MPEG play (ss_cont, mv_continue).
+CVideoPlay..Initialize	Opens MOVIES, builds its index matcher, selects resource segment 16.
+CAnimationPlay..Initialize	Same screen as CVideoPlay with ANIMATIONS instead; also selects segment 16.
+CMovie..GotoMovie	Starts a movie; forces the size to 136x90 whatever the index record says.
+CText..DrawLine	Draws one line of rich text, interpreting the inline style and object codes.
+CBureaucrat..LoadResourceSegment	Loads a screen's segment of comptonres.rsrc through CResource..LoadSegment.
+PrepareName	Turns a title into its sort key, spelling out 1080, 1984, 2001, 1812 and other numbers.
+PlayPimaBumper	Loads cdi_bumper, links cdi_bumpdata, runs it as a child process, waits, unlinks both.
+InitHardware	Opens the video and pointer devices, makes a soundmap, sets attenuation and origins.
+DeCompressDyuv	Unpacks line pairs: a full DYUV line, then luma nibbles that reuse its chroma.
+DeCompressBWToDyuv	Unpacks two lines of luma nibbles from each byte row, with no chroma.
+_DataInit	Unpacks the compressed initial globals into the A5 world.

@@ -1,0 +1,37 @@
+# Unused and leftover content
+
+Each entry says how it was tested. "No reference found" is strong evidence, not proof.
+
+## 178 figures nobody can see
+
+`PICTURES` has 406 records titled `ZZZZZZZZ`. They are line drawings meant to appear inside articles and are hidden from
+the picture list. **178 of them are never placed anywhere.** Two independent checks give the same 178: following every
+inline-picture object in the articles, and searching the whole raw disc for each figure's code. They include maps,
+bar charts, algebra worked examples, a whale and its skeleton, a pterosaur and a Newton's cradle. A few are
+byte-identical copies of a used figure. Extract `pictures` and look in `figures/`.
+
+## A video cartridge player with no play button
+
+`CFMV` drives MPEG video on the Digital Video Cartridge, but only `Stop`, `IsPlayFinished` and `Continue` exist, with
+wrappers for abort, continue and release. No function creates or starts an MPEG play, the global
+that would hold the player is only ever written once, with zero, and no MPEG sectors were found in `COMPTON`.
+So this is dead code. The revised release is listed as cartridge "optional", so it may come from work on another
+version; that link is a guess.
+
+## A second video screen
+
+Resource segment 17 is a complete skin for the video screen, nearly the same as segment 16. Both the movie and the
+animation screens select 16, and no code loads 17.
+
+## Empty screen slots
+
+`comptonres.rsrc` has 23 segments, about one per screen. Numbers 8, 10, 20 and 21 are empty. No code asks for them.
+
+## Leftovers
+
+- `cdi_cmebcase.stb`, the symbol table, is not needed to run.
+- `cdi_bumpdata` is on the disc twice: as a file, and again at offset 0x2D00 of `cdi_bumper`.
+- The topic tree's first record is titled `AAAAAA`, apparently a developer's root entry.
+- 41 of the 724 functions have no reference. All are C library and OS-9 wrappers (`mknod`, `_sysdbg`, `_setcrc`...)
+  linked in with the rest. No encyclopedia function is unused by this test, which counts C++ tables as references.
+- Every data sector of the ten databases belongs to some record, so no media is orphaned that way.
