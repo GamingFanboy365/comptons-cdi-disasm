@@ -1,7 +1,7 @@
 # Compton's Interactive Encyclopedia (CD-i) disassembly
 
 A reverse-engineering project for the 1995 US Philips CD-i release of *Compton's Interactive Encyclopedia*:
-a byte-matching 68000 disassembly, notes on every file format, and an extractor for your own disc.
+a byte-matching 68000 disassembly, notes on every file format, an extractor for your own disc, and a Nintendo 3DS port.
 
 ## Progress
 
@@ -12,7 +12,7 @@ a byte-matching 68000 disassembly, notes on every file format, and an extractor 
 | Disassembly | `####################` 100.0% |
 | Understanding | `####################` 100.0% |
 | Assets | `####################` 100.0% |
-| 3DS port (`.3dsx`) | `....................`   0.0% |
+| 3DS port (`.3dsx`) | `##################..`  94.1% |
 <!-- /progress -->
 
 Measured from a real disc by `tools/progress.py`; [PROGRESS.md](PROGRESS.md) says what each row counts.
@@ -25,7 +25,9 @@ It is an unusually friendly target. Philips pressed the **complete symbol file**
 - [docs/finds.md](docs/finds.md): curiosities
 - [docs/unused.md](docs/unused.md): unused and leftover content
 - [docs/formats.md](docs/formats.md): file formats, and what is proven or assumed
-- [docs/functions.tsv](docs/functions.tsv): what each function does, as it gets worked out
+- [docs/functions.tsv](docs/functions.tsv): what each function does
+- [docs/3ds.md](docs/3ds.md): the 3DS port
+- [docs/hardware-checklist.md](docs/hardware-checklist.md): traps that only show on a real 3DS
 - `asm/`: the disassembly, one file per C++ class
 
 ## Bring your own disc
@@ -58,12 +60,13 @@ python3 tools/disasm.py disc.bin asm
 It regenerates `asm/`, builds each module again with `tools/build.py` and compares every byte. `tools/progress.py disc.bin` then
 updates the tracker.
 
-## Roadmap
+## On a Nintendo 3DS
 
-2. Later: a `.3dsx` homebrew port, a pocket encyclopedia for the Nintendo 3DS that reads data extracted from
-   your own disc.
+`3ds/` is a homebrew port that runs the original program from your own disc image, with touch, 3DS buttons and
+3DS-worded help. [docs/3ds.md](docs/3ds.md) has the installation and controls. It works in the Azahar emulator and
+**has not been tried on a real console yet**; [docs/hardware-checklist.md](docs/hardware-checklist.md) lists what to check.
 
 ## Licence
 
-The CC0 licence covers this project's own tools and documentation. It does not cover the original program
+The CC0 licence covers this project's own tools, documentation and 3DS port. It does not cover the original program
 that `asm/` is derived from, nor the encyclopedia's content; those belong to their owners.

@@ -7,3 +7,7 @@
 /out/
 /extracted/
 __pycache__/
+/3ds/build/
+*.elf
+*.3dsx
+*.smdh

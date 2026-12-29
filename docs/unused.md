@@ -41,7 +41,9 @@ These names are ours; the driver has no symbols. Its polling starts by itself, s
 
 The disc has 82 spoken help messages, found by number. Comparing the table with every place that asks for one leaves two that no
 code requests: **4** (4.5 seconds, filed with the main menu's) and **201** (1.5 seconds, filed with the time machine's).
-Extract `help` to get `help_0004.wav` and `help_0201.wav`. We have not transcribed them.
+Extract `help` to get `help_0004.wav` and `help_0201.wav`. A speech recogniser, unchecked by ear, hears 201
+say that it enters the time machine, and 4 introduce "Event highlights", the most important events of recent history. The main menu has
+no such icon, so 4 looks like the voice for a feature that was dropped.
 
 ## A disabled preloader
 

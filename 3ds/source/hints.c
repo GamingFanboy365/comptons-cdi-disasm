@@ -1,0 +1,57 @@
+// The spoken help talks about "Button 1" and "Button 2". These say the same things for a 3DS; our own wording.
+#include "core.h"
+
+static const struct { int id; const char *text; } hints[] = {
+    {0, "Welcome! Tap an icon to begin,\nor point with the Circle Pad and press A."},
+    {1, "Help: tap ?, then tap anything\nto hear what it does. Shortcut: X"},
+    {2, "Marks this item for your bookmarks."},
+    {3, "Shows the credits and quits.\nSTART quits straight away."},
+    {4, "The biggest events of recent years."},
+    {5, "Atlas: explore a map of the world."},
+    {6, "Time machine: fly to a date in history."},
+    {7, "Look up a word in the dictionary."},
+    {8, "Contents: every article, picture,\nvideo, slide show and sound."},
+    {9, "Topic tree: articles sorted by subject."},
+    {10, "Search for words in everything."},
+    {101, "Back to the last screen. Shortcut: Y"},
+    {102, "To the main menu. Shortcut: SELECT"},
+    {103, "Up: A scrolls, B skips a page.\nL also skips a page up."},
+    {104, "Down: A scrolls, B skips a page.\nR also skips a page down."},
+    {105, "Clears the search line."},
+    {106, "Shows what this word means."},
+    {107, "Back to the dictionary's word list."},
+    {201, "Enters the time machine."},
+    {202, "Flies to the past. Press A again to go\nfaster. Tap the window to stop,\nthen tap an icon to see that period."},
+    {203, "Flies to the future. Press A again to go\nfaster. Tap the window to stop,\nthen tap an icon to see that period."},
+    {204, "On to the next period."},
+    {205, "Back to the period before."},
+    {206, "Stops the flight."},
+    {207, "While flying, tap an icon to see\nthe events of its period."},
+    {208, "Opens the article."},
+    {301, "Lists all articles."}, {302, "Lists all pictures."}, {303, "Lists all videos."},
+    {304, "Lists all animations."}, {305, "Lists all slide shows."}, {306, "Lists all sounds."},
+    {401, "Shows the article's contents.\nPress A again to go back to the text."},
+    {402, "Opens the atlas."}, {403, "Shows a picture."}, {404, "Plays a sound."}, {405, "Plays a slide show."},
+    {406, "Plays a video."}, {407, "Plays an animation."}, {408, "Lists facts about this subject."},
+    {409, "Opens a related article."}, {410, "Shows what this word means."},
+    {501, "Opens a related article."}, {502, "Shows the caption."},
+    {503, "Next picture. Shortcut: R"}, {504, "Previous picture. Shortcut: L"},
+    {601, "Next video. Shortcut: R"}, {602, "Previous video. Shortcut: L"},
+    {603, "Pauses the video."}, {604, "Starts the video again."}, {605, "Plays the video."},
+    {701, "Next animation. Shortcut: R"}, {702, "Previous animation. Shortcut: L"},
+    {703, "Pauses the animation."}, {704, "Starts the animation again."}, {705, "Plays the animation."}, {710, "Stops the animation."},
+    {801, "Back one slide."}, {802, "On one slide."}, {803, "Starts the slide show again."}, {804, "Goes on with the slide show."},
+    {901, "Plays the sound."}, {902, "Stops the sound."}, {903, "Starts the sound again."},
+    {1001, "Starts the search."}, {1002, "Choose the first word to search for."}, {1003, "Choose the second word to search for."},
+    {1004, "Choose the third word to search for."}, {1005, "Choose this one."},
+    {1201, "Zooms in."}, {1202, "Zooms out."}, {1203, "Lists places to look for."}, {1204, "Opens a related article."},
+    {1301, "Shows what belongs to this topic."}, {1302, "Moves the path to the right."}, {1303, "Moves the path to the left."},
+    {1401, "Adds this item to your bookmarks."}, {1402, "Delete mode: then tap what should go."},
+    {1403, "Opens the article."}, {1404, "Takes this out of your bookmarks."},
+    {2000, "Welcome!"},
+};
+
+const char *hint_text(int help) {
+    for (unsigned i = 0; i < sizeof hints / sizeof *hints; i++) if (hints[i].id == help) return hints[i].text;
+    return 0;
+}

@@ -17,6 +17,11 @@ DECODED = set("comptonres.rsrc ARTICLES DICTIONARY TIMELINE TOPICTREE SLIDESHOWS
               "CREDITS MOVIES ANIMATIONS ATLAS.DAT HELP DISCANIMATIONS.RTR "
               "FTimeMachFuture.RTR FTimeMachPast.RTR STimeMachFuture.RTR STimeMachPast.RTR SEARCH ATLAS_LABELS".split())
 
+# Parts of the 3DS port. The finished ones were seen working in the Azahar emulator or the PC test build; see docs/3ds.md.
+PORT_DONE = ("main menu, search, topic tree, contents, articles, pictures, videos, animations, slide shows, sounds, "
+             "dictionary, atlas, time machine, bookmarks, spoken help, buttons and touch").split(", ")
+PORT_LEFT = ["a run on a real console"]
+
 
 def bar(p):
     return "`%s` %5.1f%%" % ("#" * int(p / 5) + "." * (20 - int(p / 5)), p)
@@ -48,6 +53,7 @@ def main():
     sect = sum(x.count for x in vf)
     dec = sum(x.count for x in vf if x.name in DECODED)
     m, d, a = 100 * match / total, 100 * len(docs) / len(names), 100 * dec / sect
+    port = 100 * len(PORT_DONE) / len(PORT_DONE + PORT_LEFT)
     out = ["# Progress", "", "Written by `tools/progress.py` from a real disc image; do not edit by hand.", "",
            "| Goal | Progress | Measured as |", "|---|---|---|",
            "| **Overall** | %s | plain average of the next three rows |" % bar((m + d + a) / 3),
@@ -56,7 +62,7 @@ def main():
            "%d of those are trivial (system call wrappers, empty methods) |" % (bar(d), len(docs), len(names), easy),
            "| Assets | %s | %s of %s `COMPTON` sectors in files the extractor decodes |"
            % (bar(a), f"{dec:,}", f"{sect:,}"),
-           "| 3DS port (`.3dsx`) | %s | not started; planned after the disassembly |" % bar(0), "",
+           "| 3DS port (`.3dsx`) | %s | %d of %d parts work, in an emulator; left: %s |" % (bar(port), len(PORT_DONE), len(PORT_DONE + PORT_LEFT), ", ".join(PORT_LEFT)), "",
            "## Modules", "", "| Module | Size | Matching | Code | Data | Raw bytes left in code |", "|---|--:|--:|--:|--:|--:|"]
     for x in mods:
         r = rep[x.name]

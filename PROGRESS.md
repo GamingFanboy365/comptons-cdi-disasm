@@ -8,7 +8,7 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 | Disassembly | `####################` 100.0% | 203,422 of 203,422 bytes in modules that rebuild byte for byte |
 | Understanding | `####################` 100.0% | 723 of 723 named functions described in [functions.tsv](docs/functions.tsv); 114 of those are trivial (system call wrappers, empty methods) |
 | Assets | `####################` 100.0% | 304,495 of 304,495 `COMPTON` sectors in files the extractor decodes |
-| 3DS port (`.3dsx`) | `....................`   0.0% | not started; planned after the disassembly |
+| 3DS port (`.3dsx`) | `##################..`  94.1% | 16 of 17 parts work, in an emulator; left: a run on a real console |
 
 ## Modules
 
