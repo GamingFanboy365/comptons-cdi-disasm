@@ -39,7 +39,9 @@ def main():
     match = sum(rep[m.name]["span"] for m in mods if rep[m.name]["match"])
     code = sum(r["code"] for r in rep.values())
     names = {n for _, n in symbols(f["cdi_cmebcase.stb"])[1]} - {"dataPlace"}
-    docs = [l.split("\t")[0] for l in open(os.path.join(ROOT, "docs/functions.tsv")) if l.strip()]
+    lines = [l for l in open(os.path.join(ROOT, "docs/functions.tsv")) if l.strip()]
+    easy = sum("\tWrapper around" in l or "\tEmpty" in l for l in lines)
+    docs = [l.split("\t")[0] for l in lines]
     assert set(docs) <= names and len(set(docs)) == len(docs), set(docs) - names
     vf = Container(disc).files
     sect = sum(x.count for x in vf)
@@ -48,9 +50,9 @@ def main():
     out = ["# Progress", "", "Written by `tools/progress.py` from a real disc image; do not edit by hand.", "",
            "| Goal | Progress | Measured as |", "|---|---|---|",
            "| **Overall** | %s | plain average of the next three rows |" % bar((m + d + a) / 3),
-           "| Disassembly | %s | %s of %s module bytes reassemble identically |" % (bar(m), f"{match:,}", f"{total:,}"),
-           "| Understanding | %s | %d of %d named functions described in [functions.tsv](docs/functions.tsv) |"
-           % (bar(d), len(docs), len(names)),
+           "| Disassembly | %s | %s of %s bytes in modules that rebuild byte for byte |" % (bar(m), f"{match:,}", f"{total:,}"),
+           "| Understanding | %s | %d of %d named functions described in [functions.tsv](docs/functions.tsv); "
+           "%d of those are trivial (system call wrappers, empty methods) |" % (bar(d), len(docs), len(names), easy),
            "| Assets | %s | %s of %s `COMPTON` sectors in files the extractor decodes |"
            % (bar(a), f"{dec:,}", f"{sect:,}"),
            "| 3DS port (`.3dsx`) | %s | not started; planned after the disassembly |" % bar(0), "",
@@ -59,8 +61,8 @@ def main():
         r = rep[x.name]
         out.append("| `%s` | %s | %.1f%% | %s | %s | %d |" % (x.name, f"{x.size:,}", 100 * r["span"] / x.size
                    if r["match"] else 0, f"{r['code']:,}", f"{r['data']:,}", r["raw"]))
-    out += ["", "Not rebuilt yet: module headers, initialised-data and relocation tables, and CRCs. "
-            "Those are the bytes missing from 100%.", "",
+    out += ["", "Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept as raw words are "
+            "instructions GNU as would encode differently; the instruction is in the comment.", "",
             "\"Matching\" does not mean \"understood\". The function names come from the symbol file on the disc, "
             "so the Understanding row is the honest one.", "",
             "## Asset files", "", "| File | Sectors | Extracted |", "|---|--:|---|"]

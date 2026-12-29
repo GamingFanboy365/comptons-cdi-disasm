@@ -15,16 +15,23 @@ import tempfile
 import capstone
 from capstone import m68k as M
 
+from build import AS, build
 from cdidisc import Disc
 from os9mod import SYSCALLS, A5World, Module, symbols
 
-AS = ["m68k-linux-gnu-as", "-m68000", "--register-prefix-optional", "--no-warn"]
 RUNS = [  # names for stretches of plain functions, by first symbol
     ("_cstart", "crt0"), ("ss_abort", "cdi_glue"), ("next_tok", "csd"), ("mv_abort", "mpeg_glue"),
     ("AsmProject", "asm_graphics"), ("_DataInit", "a5init"), ("movstr", "os9lib"),
     ("SetFontColor", None), ("main", "main"), ("__nw", None), ("NewRecHFill", "mapdraw"),
     ("SignalHandler", "signal"), ("LctInitGlobals", None), ("RTRread", "toolbox"),
 ]
+
+
+# Our names, not the disc's: cdi_coresys has no symbols. SetStat 0x999 passes the call number in d2.
+DRIVER_ENTRIES = ["Init", "SetStat", "GetStat", "Terminate"]
+DRIVER_CALLS = ("GetEvent PeekEvent FlushEvents PostEvent UngetEvent IsPtrStillDown GetPtr StartPolling StopPolling "
+                "StartCursorAnim StopCursorAnim StartCursorLess StopCursorLess ConstrainRect SetPointerSpeed "
+                "StartRecording StopJournal GetJournalCount StartPlayback").split()
 
 
 def esc(b):
@@ -308,6 +315,52 @@ def file_of(d, names, stem):
     return out
 
 
+def header(d):
+    """The OS-9 module header, sizes and offsets symbolic where a label exists for them."""
+    h = struct.unpack_from(">HHIIIHHHH", d.d)
+    out = ["\t.short 0x%04x\t| module sync" % h[0], "\t.short 0x%04x\t| system revision" % h[1],
+           "\t.long mod_end-mod_start\t| size", "\t.long 0x%08x\t| owner" % h[3], "\t.long 0x%x\t| name offset" % h[4],
+           "\t.short 0x%04x\t| access" % h[5], "\t.short 0x%04x\t| type, language" % h[6],
+           "\t.short 0x%04x\t| attributes, revision" % h[7], "\t.short 0x%04x\t| edition" % h[8]]
+    out += ["\t.long 0x%08x" % x for x in struct.unpack_from(">5I", d.d, 0x18)]
+    out += ["\t.short 0x%04x" % struct.unpack_from(">H", d.d, 0x2C), "\t.short 0\t| header parity, filled in by tools/build.py"]
+    if d.lo == 0x48:
+        f = struct.unpack_from(">6I", d.d, 0x30)
+        ex = "%s-mod_start" % d.names[f[0]] if f[0] in d.names else "0x%x" % f[0]
+        for x, c in ((ex, "execution entry"), ("0x%x" % f[1], "exception entry"), ("0x%x" % f[2], "data size"),
+                     ("0x%x" % f[3], "stack size"), ("idata-mod_start", "initialised data"),
+                     ("irefs-mod_start", "initialised references")):
+            out.append("\t.long %s\t| %s" % (x, c))
+    return "\n".join(out) + "\n"
+
+
+def tail(d):
+    """Initialised data, then the lists of longs in it that the loader must relocate."""
+    r, = struct.unpack_from(">I", d.d, 0x44)
+    dest, n = struct.unpack_from(">II", d.d, d.end)
+    out = ["idata:", "\t.long 0x%x,%s\t| destination, size" % (dest, "irefs-idata-8" if d.end + 8 + n == r else n)]
+    p, body = d.end + 8, d.end + 8
+    slots = []
+    if d.a5:
+        out.append("\t.long 0x%x,0x%x" % struct.unpack_from(">II", d.d, p))
+        p += 8
+        while p + 8 <= r and d.d[p + 2:p + 4] == b"\x4e\xf9":
+            seg, _, f = struct.unpack_from(">HHI", d.d, p)
+            slots.append(p + 4 - body)
+            out.append("\t.short %d,0x4ef9\t| jmp\n\t.long %s-mod_start" % (seg, d.names[f]))
+            p += 8
+    raw = lambda a, b: ["\t.byte " + ",".join("0x%02x" % c for c in d.d[i:min(i + 16, b)]) for i in range(a, b, 16)]
+    out += raw(p, r) + ["irefs:"]
+    end = d.m.size - 3
+    if slots:
+        hi, k = struct.unpack_from(">HH", d.d, r)
+        if (hi, k) == (0, len(slots)) and list(struct.unpack_from(">%dH" % k, d.d, r + 4)) == slots:
+            out += ["\t| one entry per jump table slot", "\t.short 0,%d" % k, "\t.set i, 0", "\t.rept %d" % k,
+                    "\t.short 12+8*i", "\t.set i, i+1", "\t.endr"]
+            r += 4 + 2 * k
+    return "\n".join(out + raw(r, end)) + "\n"
+
+
 def emit(d, outdir, files, equ, aliases):
     lines = d.lines()
     bad = probe(d, lines, equ)
@@ -344,17 +397,19 @@ def emit(d, outdir, files, equ, aliases):
         p.append("\t" + txt + ("\t| " + note if note else ""))
     for f, p in parts.items():
         open(os.path.join(outdir, f), "w").write("\n".join(p).lstrip("\n") + "\n")
-    main = '\t.include "equates.inc"\n\t.text\n' + "".join('\t.include "%s"\n' % f for f in parts)
+    open(os.path.join(outdir, "header.s"), "w").write(header(d))
+    if d.end != d.m.size - 3:
+        open(os.path.join(outdir, "idata.s"), "w").write(tail(d))
+    names = ["header.s"] + list(parts) + ["idata.s"] * (d.end != d.m.size - 3)
+    main = '\t.include "equates.inc"\n\t.text\nmod_start:\n' + "".join('\t.include "%s"\n' % f for f in names)
+    main += "\t.byte 0,0,0\t| CRC, filled in by tools/build.py\nmod_end:\n"
     open(os.path.join(outdir, "module.s"), "w").write(main)
-    r = subprocess.run(AS + ["-I", outdir, os.path.join(outdir, "module.s"), "-o", outdir + ".o"],
-                       capture_output=True, text=True)
-    if r.returncode:
-        raise SystemExit(r.stderr[:3000])
-    subprocess.run(["m68k-linux-gnu-objcopy", "-O", "binary", "-j", ".text", outdir + ".o", outdir + ".tmp"], check=True)
-    built = open(outdir + ".tmp", "rb").read()[:d.end - d.lo]
-    os.unlink(outdir + ".o"); os.unlink(outdir + ".tmp")
-    stats["match"] = built == d.d[d.lo:d.end]
-    stats["span"] = d.end - d.lo
+    built = build(outdir)
+    stats["match"] = built == d.d
+    if not stats["match"]:
+        stats["first_difference"] = next((i for i, (x, y) in enumerate(zip(built, d.d)) if x != y), min(len(built), len(d.d)))
+    stats["span"] = d.m.size
+    stats["header_and_tables"] = d.m.size - (d.end - d.lo)
     return dict(stats)
 
 
@@ -415,9 +470,15 @@ def main():
     drv = Module(prog, off)
     # Four self-relative entry points, then code; which call is which is not established.
     tab = struct.unpack_from(">4H", drv.d, drv.exec)
-    nm = {drv.exec + x: "entry%d" % k for k, x in enumerate(tab)}
-    seeds = list(nm)
-    dd = Dis(drv, seeds, nm, None)
+    nm = {drv.exec + x: DRIVER_ENTRIES[k] for k, x in enumerate(tab)}
+    # entry1 dispatches 19 functions through a table of word offsets from the table itself.
+    ft = 0x136
+    fn = [ft + x for x in struct.unpack_from(">19H", drv.d, ft)]
+    for k, x in enumerate(fn):
+        nm.setdefault(x, DRIVER_CALLS[k])
+    nm[0x5DA] = "PointerSpeedDead"  # jumped over by the instruction before it
+    dd = Dis(drv, list(nm), nm, None)
+    dd.tables = {ft: (ft, fn), drv.exec: (drv.exec, [drv.exec + x for x in tab])}
     dd.sweep()
     report["cdi_coresys"] = emit(dd, os.path.join(out, "cdi_coresys"), [(dd.lo, "driver")], "| no equates", {})
     b = Module(f["cdi_bumper"])

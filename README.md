@@ -40,7 +40,7 @@ Needs GNU binutils for m68k (`binutils-m68k-linux-gnu` on Debian and Ubuntu) and
 python3 tools/disasm.py disc.bin asm
 ```
 
-It regenerates `asm/`, assembles it again and compares every byte. `tools/progress.py disc.bin` then
+It regenerates `asm/`, builds each module again with `tools/build.py` and compares every byte. `tools/progress.py disc.bin` then
 updates the tracker.
 
 ## Roadmap

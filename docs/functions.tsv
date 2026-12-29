@@ -16,3 +16,154 @@ InitHardware	Opens the video and pointer devices, makes a soundmap, sets attenua
 DeCompressDyuv	Unpacks line pairs: a full DYUV line, then luma nibbles that reuse its chroma.
 DeCompressBWToDyuv	Unpacks two lines of luma nibbles from each byte row, with no chroma.
 _DataInit	Unpacks the compressed initial globals into the A5 world.
+CDispatch..DispatchCmd	Sends a command to the current screen, if there is one.
+CStack..Initialize	Allocates the history stack from a memory bank.
+CStack..Push	Saves a screen and its state block; when full, drops the oldest entries to make room.
+CStack..Pop	Removes the top entry, returning its owner, data pointer and size; -1 if empty.
+CStack..GetEntry	Walks to entry N by adding up entry sizes.
+CStack..GetTopEntry	Reads the top entry without removing it.
+CStack..Flush	Empties the history.
+CStack..CompareType	True if the top two entries belong to the same given screen.
+CBureaucrat..IBureaucrat	Stores the supervisor, the next object up the chain of command.
+CBureaucrat..GetSupervisor	Returns the supervisor.
+CBureaucrat..DoKeyDown	Passes the key up to the supervisor.
+CBureaucrat..DoKeyUp	Passes the key up to the supervisor.
+CBureaucrat..DoCommand	Passes the command up to the supervisor, if any.
+CBureaucrat..Dispose	Empty default.
+CBureaucrat..Start	Empty default.
+CBureaucrat..DoIdle	Empty default.
+CBureaucrat..DoHelp	Empty default.
+CBureaucrat..DoClick	Empty default.
+CBureaucrat..DoEnter	Empty default.
+CBureaucrat..DoLeave	Empty default.
+CBureaucrat..Signal	Empty default.
+CBureaucrat..FreeResource	Forgets segments 1-31 and releases the memory marked when the screen's segment was loaded.
+CMemory..IMemory	Grabs up to three memory banks from the system at start, one per requested size.
+CMemory..BankMalloc	Bump allocator: takes the next even-sized piece of a bank, tracks peak use, returns 0 if full.
+CMemory..MarkMem	Remembers the bank's current position, up to 64 deep.
+CMemory..ReleaseMarkedMem	Frees everything allocated since the last mark.
+CCache..ICache	Sets up to 48 cache slots of 2,048 bytes, all empty.
+CCache..ReadSector	Returns a cached index page, or reads it over the next slot in rotation.
+CMatch..IMatch	Attaches the matcher to a database in COMPTON.
+CMatch..LoadHeader	Loads a database's header page and its hash table.
+CMatch..UnloadHeader	Releases what LoadHeader allocated.
+CMatch..StartMatching	Hashes the first six letters of the query in base 26 and finds the index page to start from.
+CMatch..GetMatching	Scans index pages for the first key not before the query; retries keys without parentheses.
+CMatch..HasNext	True if a listed record follows the given position.
+CMatch..HasPrevious	True unless the position is the very first record.
+CMatch..GetNext	Copies the key at a position and advances it.
+CMatch..GetPrevious	Steps a position back and copies the key there.
+CMatch..GetObject	Copies a whole record's fixed part and returns a pointer to its key.
+CMatch..Compare	Compares a key with the query, by prefix or in full depending on the mode.
+CFlexion..FindClosestWord	Looks up the word under the pointer, trying it as is, with endings removed, with endings added, and "-ing" to "-e".
+CFlexion..FindExactWord	Exact dictionary lookup using the Webster sort key.
+CFlexion..RemoveExt	Strips a given ending from a word; -1 if it does not have it.
+CResource..IResource	Opens comptonres.rsrc and reads its segment table. Its preloading cache is switched off: see docs/unused.md.
+CResource..GetSegmentSize	Returns a segment's size, or -1.
+CResource..LoadSegment	Reads a segment into the caller's memory and makes it current.
+CResource..UseSegment	Makes an already loaded segment current.
+CResource..GetSResInfo	Finds a resource by type and number in any loaded segment and copies its 24-byte entry.
+CVirtualFile..IVirtualFile	Opens COMPTON and reads its 32-entry directory.
+CVirtualFile..Open	Finds a virtual file by name, ignoring case; returns its number or -1.
+CVirtualFile..SetPos	Seeks to a sector within a virtual file.
+CVirtualFile..Read	Reads sectors at the current position through RTRread.
+CVirtualFile..SS_Play	Starts a real-time play on COMPTON.
+CApplication..IApplication	Creates the video, dispatcher and memory objects and installs the signal handler.
+CApplication..Run	Main loop: dispatch events, let the current screen idle, repeat until told to quit.
+CApplication..SetGopher	Sets the object that receives events first.
+CApplication..GetGopher	Returns the object that receives events first.
+CApplication..Exit	Exits the process with status 255.
+CApplication..Quit	Empty default.
+CApplication..DiscError	Empty default.
+CApplication..DoKeyDown	Empty: the end of the key chain.
+CApplication..DoKeyUp	Empty: the end of the key chain.
+CApplication..DoCommand	Empty default.
+CApplication..StartUpAction	Empty default.
+CApplication..Idle	Empty default.
+CApplication..PreStartUpAction	Empty default; returns 0.
+CApplication..PlayHelp	Empty default.
+GetEvent	Driver call 0: takes the next pointer event matching a mask.
+FlushAllEvents	Driver call 2: empties the event queue.
+IsPtrStillDown	Driver call 5: true while the button is held.
+GetPtr	Driver call 6: reads the pointer position.
+ConstrainRect	Driver call 13: limits the pointer to a rectangle.
+StartCursorLess	Driver call 11: tracks the pointer without moving the cursor.
+StopCursorLess	Driver call 12: ends StartCursorLess.
+ss_abort	Wrapper around the system call I$SetStt.
+ss_cont	Wrapper around the system call I$SetStt.
+ss_play	Wrapper around the system call I$SetStt.
+ss_cchan	Wrapper around the system call I$SetStt.
+ss_slink	Wrapper around the system call I$SetStt.
+sm_creat	Wrapper around the system call I$SetStt.
+sm_out	Wrapper around the system call I$SetStt.
+sm_off	Wrapper around the system call I$SetStt.
+sm_info	Wrapper around the system call I$GetStt.
+sd_loop	Wrapper around the system call I$SetStt.
+sc_atten	Wrapper around the system call I$SetStt.
+gc_pos	Wrapper around the system call I$SetStt.
+gc_show	Wrapper around the system call I$SetStt.
+gc_hide	Wrapper around the system call I$SetStt.
+gc_col	Wrapper around the system call I$SetStt.
+gc_org	Wrapper around the system call I$SetStt.
+gc_blnk	Wrapper around the system call I$SetStt.
+dc_crfct	Wrapper around the system call I$SetStt.
+dc_wrfct	Wrapper around the system call I$SetStt.
+dc_wrfi	Wrapper around the system call I$SetStt.
+dc_dlfct	Wrapper around the system call I$SetStt.
+dc_crlct	Wrapper around the system call I$SetStt.
+dc_dllct	Wrapper around the system call I$SetStt.
+dc_wrlct	Wrapper around the system call I$SetStt.
+dc_pwrlct	Wrapper around the system call I$SetStt.
+dc_nop	Wrapper around the system call I$SetStt.
+dc_setcmp	Wrapper around the system call I$SetStt.
+dc_intl	Wrapper around the system call I$SetStt.
+dc_flnk	Wrapper around the system call I$SetStt.
+dc_exec	Wrapper around the system call I$SetStt.
+pt_org	Wrapper around the system call I$SetStt.
+pt_pos	Wrapper around the system call I$SetStt.
+mv_abort	Wrapper around the system call I$SetStt.
+mv_continue	Wrapper around the system call I$SetStt.
+mv_release	Wrapper around the system call I$SetStt.
+ma_release	Wrapper around the system call I$SetStt.
+ma_abort	Wrapper around the system call I$SetStt.
+__srqmem	Wrapper around the system call F$SRqMem.
+__srtmem	Wrapper around the system call F$SRtMem.
+open	Wrapper around the system call I$Open.
+close	Wrapper around the system call I$Close.
+mknod	Wrapper around the system call I$MakDir.
+create	Wrapper around the system call I$Create.
+unlinkx	Wrapper around the system call I$Delete.
+unlink	Wrapper around the system call I$Delete.
+dup	Wrapper around the system call I$Dup.
+_exit	Wrapper around the system call F$Exit.
+intercept	Wrapper around the system call F$Icpt.
+read	Wrapper around the system call I$Read.
+readln	Wrapper around the system call I$ReadLn.
+write	Wrapper around the system call I$Write.
+writeln	Wrapper around the system call I$WritLn.
+_srqmem	Wrapper around the system call F$SRqMem.
+_srtmem	Wrapper around the system call F$SRtMem.
+pause	Wrapper around the system call F$Sleep.
+crc	Wrapper around the system call F$CRC.
+prerr	Wrapper around the system call F$PErr.
+tsleep	Wrapper around the system call F$Sleep.
+_cmpnam	Wrapper around the system call F$CmpNam.
+_prsnam	Wrapper around the system call F$PrsNam.
+_mkdata_module	Wrapper around the system call F$DatMod.
+_get_module_dir	Wrapper around the system call F$GModDr.
+_get_process_table	Wrapper around the system call F$GPrDBT.
+_get_process_desc	Wrapper around the system call F$GPrDsc.
+_setcrc	Wrapper around the system call F$SetCRC.
+_setsys	Wrapper around the system call F$SetSys.
+_suspend	Wrapper around the system call F$SSpd.
+_cpymem	Wrapper around the system call F$CpyMem.
+modlink	Wrapper around the system call F$Link.
+modload	Wrapper around the system call F$Load.
+munlink	Wrapper around the system call F$UnLink.
+munload	Wrapper around the system call F$UnLoad.
+kill	Wrapper around the system call F$Send.
+wait	Wrapper around the system call F$Wait.
+setpr	Wrapper around the system call F$SPrior.
+setstat	Wrapper around the system call I$SetStt.
+modcload	Wrapper around the system call F$Load.
+make_module	Wrapper around the system call F$DatMod.

@@ -1,5 +1,7 @@
 	.include "equates.inc"
 	.text
+mod_start:
+	.include "header.s"
 	.include "crt0.s"
 	.include "cdi_glue.s"
 	.include "csd.s"
@@ -63,3 +65,6 @@
 	.include "LctObj.s"
 	.include "CVideo.s"
 	.include "toolbox.s"
+	.include "idata.s"
+	.byte 0,0,0	| CRC, filled in by tools/build.py
+mod_end:

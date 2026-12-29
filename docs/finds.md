@@ -8,6 +8,9 @@
   That is a resemblance, not proof of shared code.
 - **Titles have easter eggs for sorting.** `PrepareName` spells numbers out so they sort alphabetically, with special
   cases for 1080, 1984, 2001 and 1812 ("EIGHTEENTWELVE"). It also reads Roman numerals.
+- **It knows a little grammar.** Click a word in an article and `CFlexion` looks it up, then tries again with endings
+  stripped, then with endings added, then turning "-ing" into "-e".
+- **Search is a base-26 number.** The first six letters of a title become one number, which picks the index page.
 - **It has a screen saver.** `CME..DimScreen` fades both picture planes until the pointer moves.
 - **`PlayPimaBumper`** runs the Philips logo. The disc label's publisher is "Philips I.M.A.".
 - **Exactly 100,000 search rows and exactly 6,000 pictures.** Both look like limits someone filled up to, but that is

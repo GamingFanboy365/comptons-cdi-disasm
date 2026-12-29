@@ -4,9 +4,9 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 
 | Goal | Progress | Measured as |
 |---|---|---|
-| **Overall** | `############........`  63.1% | plain average of the next three rows |
-| Disassembly | `###################.`  97.5% | 198,243 of 203,422 module bytes reassemble identically |
-| Understanding | `....................`   2.5% | 18 of 723 named functions described in [functions.tsv](docs/functions.tsv) |
+| **Overall** | `##############......`  70.9% | plain average of the next three rows |
+| Disassembly | `####################` 100.0% | 203,422 of 203,422 bytes in modules that rebuild byte for byte |
+| Understanding | `####................`  23.4% | 169 of 723 named functions described in [functions.tsv](docs/functions.tsv); 95 of those are trivial (system call wrappers, empty methods) |
 | Assets | `#################...`  89.3% | 271,801 of 304,495 `COMPTON` sectors in files the extractor decodes |
 | 3DS port (`.3dsx`) | `....................`   0.0% | not started; planned after the disassembly |
 
@@ -14,11 +14,11 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 
 | Module | Size | Matching | Code | Data | Raw bytes left in code |
 |---|--:|--:|--:|--:|--:|
-| `cdi_cmebcase` | 189,086 | 97.5% | 177,382 | 6,920 | 20 |
-| `cdi_coresys` | 2,816 | 98.2% | 1,856 | 909 | 304 |
-| `cdi_bumper` | 11,520 | 97.0% | 9,862 | 1,306 | 126 |
+| `cdi_cmebcase` | 189,086 | 100.0% | 177,382 | 6,920 | 20 |
+| `cdi_coresys` | 2,816 | 100.0% | 2,390 | 329 | 414 |
+| `cdi_bumper` | 11,520 | 100.0% | 9,862 | 1,306 | 126 |
 
-Not rebuilt yet: module headers, initialised-data and relocation tables, and CRCs. Those are the bytes missing from 100%.
+Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept as raw words are instructions GNU as would encode differently; the instruction is in the comment.
 
 "Matching" does not mean "understood". The function names come from the symbol file on the disc, so the Understanding row is the honest one.
 

@@ -11,6 +11,7 @@ SYSCALLS = {  # number: name (OS-9/68000; provenance: docs/formats.md)
     0x80: "I$Attach", 0x81: "I$Detach", 0x82: "I$Dup", 0x83: "I$Create", 0x84: "I$Open", 0x85: "I$MakDir",
     0x86: "I$ChgDir", 0x87: "I$Delete", 0x88: "I$Seek", 0x89: "I$Read", 0x8A: "I$Write", 0x8B: "I$ReadLn",
     0x8C: "I$WritLn", 0x8D: "I$GetStt", 0x8E: "I$SetStt", 0x8F: "I$Close",
+    0x56: "F$Alarm (number not confirmed by a source)",
 }
 
 

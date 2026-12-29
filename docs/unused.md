@@ -23,6 +23,25 @@ version; that link is a guess.
 Resource segment 17 is a complete skin for the video screen, nearly the same as segment 16. Both the movie and the
 animation screens select 16, and no code loads 17.
 
+## An input recorder in the pointer driver
+
+`cdi_coresys`, the custom pointer driver, answers 19 calls. The program only ever makes seven. The other twelve were
+never wired up, and some are striking:
+
+- **Record and replay.** `StartRecording` logs button presses and releases with timestamps into a buffer.
+  `StartPlayback` feeds them back as if someone were holding the pointer. It would suit a self-running demo or
+  automated testing.
+- **Animated cursors.** `StartCursorAnim` cycles cursor shapes from a table.
+- **Pointer acceleration, cut twice.** `SetPointerSpeed` stores a speed that nothing calls it to set, and the code that
+  would use it (`PointerSpeedDead`) is jumped over by the instruction in front of it.
+
+These names are ours; the driver has no symbols. Its polling starts by itself, so not calling `StartPolling` is no loss.
+
+## A disabled preloader
+
+`CResource..IResource` has code to keep screen artwork in spare memory, and `LoadSegment` knows how to use it. The
+switch is set to zero immediately before it is tested, and nothing else sets it.
+
 ## Empty screen slots
 
 `comptonres.rsrc` has 23 segments, about one per screen. Numbers 8, 10, 20 and 21 are empty. No code asks for them.
