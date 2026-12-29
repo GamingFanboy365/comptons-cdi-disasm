@@ -46,6 +46,11 @@ switch is set to zero immediately before it is tested, and nothing else sets it.
 
 `comptonres.rsrc` has 23 segments, about one per screen. Numbers 8, 10, 20 and 21 are empty. No code asks for them.
 
+## Stubs in the atlas
+
+`CAtlasMap..UserInterrupt` always returns 0, so a slow map redraw cannot be cut short. `CAtlasMap..SetKeyMap` is
+empty but still called from `DoClick`.
+
 ## Leftovers
 
 - `cdi_cmebcase.stb`, the symbol table, is not needed to run.

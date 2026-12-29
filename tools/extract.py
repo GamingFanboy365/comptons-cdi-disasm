@@ -4,7 +4,7 @@
     extract.py DISC OUTDIR [what ...]
 
 DISC is your own dump: a raw .bin, or a .chd if MAME's chdman is installed.
-what: files text pictures sounds slideshows movies resources   (default: all)
+what: files text pictures sounds slideshows movies resources atlas   (default: all)
 Movies become .mp4 when ffmpeg is installed, otherwise numbered PNG frames and a .wav.
 """
 import os
@@ -21,6 +21,7 @@ import numpy as np
 from PIL import Image
 
 from cdicodecs import dyuv_rgb, rl7, unpack_bw, unpack_dyuv, xa_mono
+import atlas
 from cdidisc import AUDIO, VIDEO, Disc
 from compton import Container, Database
 
@@ -265,7 +266,7 @@ def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     path, out = sys.argv[1:3]
-    what = set(sys.argv[3:]) or set("files text pictures sounds slideshows movies resources".split())
+    what = set(sys.argv[3:]) or set("files text pictures sounds slideshows movies resources atlas".split())
     tmp = None
     if path.lower().endswith(".chd"):
         tmp = tempfile.TemporaryDirectory()
@@ -283,6 +284,9 @@ def main():
                     open(os.path.join(d, e.path), "wb").write(DISC.read(e))
         if "resources" in what:
             print("resources", do_resources(mk("resources")))
+        if "atlas" in what:
+            f = C["ATLAS.DAT"]
+            print("map lines and labels", atlas.export(b"".join(C.block(f, i) for i in range(f.count)), mk("atlas")))
         jobs = []
         if "text" in what:
             d = mk("text")

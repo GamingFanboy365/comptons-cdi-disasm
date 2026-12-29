@@ -25,6 +25,17 @@
   twice as long. Presumably fast and slow.
 - **Blank sectors are not blank.** They hold the CD scrambler sequence, what you get by scrambling zeros once too often.
 
+## The atlas
+
+- **It is a real globe.** Every coast is a vector line, projected onto a sphere on each redraw. To find where you
+  clicked, `CAtlasMap..Walk` guesses a spot, tries its eight neighbours and moves closer until it hits the pixel.
+- **The sea is paint-bucketed.** 1,022 points mark where to pour the blue.
+- **Letters draw themselves.** Each character of a font is a small machine-code routine (`GDrawText` calls it).
+- **The map predates its disc.** Transkei, Ciskei and Bophuthatswana are labelled, though they were
+  [absorbed back into South Africa in April 1994](https://www.worldstatesmen.org/South_African_homelands.html).
+- **Stretched names are typed that way**: "B R A Z I L I A N   H I G H L A N D S", "g r e a t   p l a i n s".
+- **Two spellings of one country.** The map says "Bosnia and Herzegovina", its index "BOSNIA AND HERCEGOVINA".
+
 ## Spelling, as shipped
 
 "An error occured while reading the disc", "please eject **the the** disc" (split over two lines), "There is **no

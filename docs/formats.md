@@ -49,6 +49,29 @@ introduces a code: `7F` ends the line, values below `80` pick a style, and `80` 
   count at 14. The narration sectors follow in the same range.
 - `HELP`: 16 interleaved audio channels. `*.RTR`: animation with sound. Neither is extracted yet.
 
+## `ATLAS.DAT`
+
+A vector map: 3,416 lines, 1,084 labels and 1,022 water points. Coordinates are `s16` hundredths of a degree and
+may run past 180 where a line crosses the date line.
+
+The header has two (sector, count) pairs for the parts kept in memory, then from 0x10 seven 28-byte layer records:
+layer number, then offset and size of the index, the detailed lines, and the simple lines (or label text).
+
+| Layer | Contents | Index record |
+|--:|---|---|
+| 0 | labels | 62 bytes: `u32` number at 20, `u16` name offset at 36, latitude, longitude, `u8` kind, `u8` zoom |
+| 1 | water points | 6 bytes: latitude, longitude, kind, zoom |
+| 2, 3 | coasts, borders | 16 bytes: `u16` simple offset, `u32` detailed offset, `u8` simple count, `u8` detailed count, bounds |
+| 4, 5 | rivers, states | 14 bytes: `u32` offset, `u8` count, a byte, bounds |
+| 6 | sine and cosine table | `s16` pairs, 0 to 45 degrees in steps of 0.01 |
+
+The label offsets are in hexadecimal. A line is a full longitude and latitude, then pairs of signed bytes, each a step from
+the point before. The sea is not stored as shapes: the program draws the coasts and flood fills from the water points.
+Label kinds, judged by the names: 0 state, 1 country, 2 capital, 3 US state capital, 4 city, 5 mountain, 6 river,
+7 range, 8 island, 9 region, 10 water, 11 continent.
+
+Check: the bounds computed from all 3,416 detailed lines equal the stored ones.
+
 ## `comptonres.rsrc`
 
 `u16` segment count at 4, then 14-byte entries from 6: `u32` offset, `u16` resource count, `u32` size, `u32` end. Each segment starts with 24-byte

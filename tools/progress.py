@@ -14,7 +14,7 @@ from os9mod import Module, symbols
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # What tools/extract.py turns into ordinary files. SEARCH and ATLAS_LABELS only get an index dump.
 DECODED = set("comptonres.rsrc ARTICLES DICTIONARY TIMELINE TOPICTREE SLIDESHOWS SOUNDS PICTURES "
-              "CREDITS MOVIES ANIMATIONS".split())
+              "CREDITS MOVIES ANIMATIONS ATLAS.DAT".split())
 
 
 def bar(p):

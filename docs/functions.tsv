@@ -167,3 +167,277 @@ setpr	Wrapper around the system call F$SPrior.
 setstat	Wrapper around the system call I$SetStt.
 modcload	Wrapper around the system call F$Load.
 make_module	Wrapper around the system call F$DatMod.
+CMapDataFile..IDataFile	Reads the ATLAS.DAT header page, then loads both index areas into memory whole.
+CMapDataFile..ReadFrom	Reads sectors of ATLAS.DAT into a buffer.
+CMapDataFile..Get	Returns map data at a byte offset, through a two-sector window that reloads when the data falls outside it.
+CMapData..IData	Sets up one map layer: its index, its offsets on disc and its number of lines.
+CMapData..Overlap	True if a line's bounding box meets the visible window, including windows across the date line.
+CAtlasMap..Initialize	Creates the four line layers and the map file object, opens ATLAS.DAT.
+CAtlasMap..Start	Loads segment 13, restores position and zoom from the history, sets up all layers and the map window.
+CAtlasMap..Close	Restores clipping and frees the screen's controls, segment and memory.
+CAtlasMap..DoCommand	Zoom, arrow and scroll bar handling, plus Back, Index and the exits. Arrow steps shrink as you zoom in.
+CAtlasMap..SetInfo	Computes the projection centre, globe radius and zoom level for a new view.
+CAtlasMap..SetMapRect	Reads the map window rectangle from DATA resource 256 and derives the base radius.
+CAtlasMap..MapWidth	Returns the map window's width.
+CAtlasMap..MapHeight	Returns the map window's height.
+CAtlasMap..DoMap	Redraws the map: new projection, then a filled disc on space if the globe's edge is visible, or plain land if not, then the layers.
+CAtlasMap..MapInit	Sets the map's palette entries and creates its buttons and two scroll bars.
+CAtlasMap..DoIdle	Redraws if the view changed, then highlights the label under the pointer.
+CAtlasMap..DoClick	Click on a label opens its article; click elsewhere recentres the map there.
+CAtlasMap..SetKeyMap	Empty, though DoClick calls it.
+CAtlasMap..SaveArea	Saves a screen rectangle of up to 10,000 bytes.
+CAtlasMap..RestoreSavedArea	Puts back the rectangle kept by SaveArea.
+CAtlasMap..Draw	Draws coasts, floods the water, then borders, states, rivers and labels, with a different cursor meanwhile.
+CAtlasMap..DrawVectors	Draws one layer if the zoom calls for it, choosing simple or detailed lines and how many points to skip.
+CAtlasMap..ScanData	Goes through a layer's index and draws each line that meets the window.
+CAtlasMap..DrawDataLine	Unpacks a line's byte-sized steps, projects each point and draws the visible parts.
+CAtlasMap..MoveTo	Sets the pen position, clamped to the 312x146 map.
+CAtlasMap..ZoomToLevel	Turns a scale into a zoom level from 1 to 7 by table.
+CAtlasMap..UserInterrupt	Always returns 0, so drawing the map cannot be interrupted.
+CAtlasMap..ILabData	Finds the label records and their text in the loaded index areas.
+CAtlasMap..SetDataLine	Finds a line's points: simple lines from memory, detailed ones from disc.
+CAtlasMap..PointDistance	Squared distance of two screen points, with x scaled by about 0.78 because pixels are not square.
+CAtlasMap..OneStepCloser	Tries eight directions for a point nearer the target pixel; halves the step if none is.
+CAtlasMap..Walk	Inverts the projection by search: walks from a start point towards a screen position.
+CAtlasMap..HiliteLabel	Frames a label after saving what is under it, or restores it.
+CAtlasMap..XYToLatLon	Turns a screen point into latitude and longitude, or into the label under it.
+CAtlasMap..SetLLWind	Works out which latitudes and longitudes the window can show.
+CAtlasMap..LabProjectAndFill	Projects the labels, floods the sea from the water points, and thins the labels when there are too many.
+SetFontColor	Sets ten palette entries to a ramp from one colour to another, for smooth text.
+CAtlasKey..Initialize	Creates the atlas index keyboard screen and opens ATLAS_LABELS.
+CAtlasKey..Start	Loads segment 14, prepares the matcher and shows the keyboard and list.
+CAtlasKey..Close	Frees the keyboard screen's controls, segment and memory.
+CAtlasKey..DoCommand	Closes on the exit buttons, otherwise passes the command to the keyboard.
+CAtlasKey..DoClick	Passes the click to the keyboard.
+CAtlasKey..DisplayMatching	Finds the first place name matching what was typed and redraws the list.
+CAtlasKey..ReadBlock	Fills one block of list lines through CMatch..ReadOneBlock.
+CAtlasKey..ListSelection	Opens the map on the chosen place, passing its record through the history.
+CDictionaryKey..Initialize	Creates the dictionary index keyboard screen.
+CDictionaryKey..Start	Loads segment 6, switches to dictionary sort keys and shows the keyboard and list.
+CDictionaryKey..Close	Switches the sort keys back and frees the screen.
+CDictionaryKey..DoCommand	Handles the exit buttons, or plays their spoken help in help mode; the rest goes to the keyboard.
+CDictionaryKey..DoClick	Passes the click to the keyboard.
+CDictionaryKey..DisplayMatching	Finds the first dictionary word matching what was typed and redraws the list.
+CDictionaryKey..ReadBlock	Fills one block of list lines through CMatch..ReadOneBlock.
+CDictionaryKey..ListSelection	Opens the definition of the chosen word, or plays help message 106 in help mode.
+CDictionaryDef..Initialize	Creates the definition screen and opens DICTIONARY.
+CDictionaryDef..Start	Loads segment 7 and builds the definition screen.
+CDictionaryDef..GotoEntry	Shows another definition without rebuilding the screen.
+CDictionaryDef..Close	Frees the list, controls, segment and memory.
+CDictionaryDef..DoCommand	Back returns to the previous definition if there is one; another button opens the dictionary index.
+CDictionaryDef..DoClick	Passes the click to the list, except in help mode.
+CDictionaryDef..ReadBlock	Reads one 2,048-byte page of the definition through the sector cache.
+CDictionaryDef..ListSelection	Looks up the clicked word with CFlexion and jumps to its definition.
+CKeyboard..IKeyboard	Sets up an on-screen keyboard with a typing box and a list below it.
+CKeyboard..StartKeyboard	Loads the keyboard palette, draws the text typed so far and all 28 keys.
+CKeyboard..CloseKeyboard	Removes the clear button and the list.
+CKeyboard..DoCommand	Clears the typing box on command 13; the rest goes to the list.
+CKeyboard..CursorCaret	Blinks the underline caret every 30 ticks.
+CKeyboard..HideCaret	Erases the caret if it is showing.
+CKeyboard..DoIdle	Blinks the caret and highlights the key under the pointer.
+CKeyboard..DrawKey	Draws a key in its normal, highlighted or pressed state.
+CKeyboard..KeyPressed	Adds a letter, up to 15 and while it fits, or deletes one; then refreshes the matches.
+CKeyboard..DisplayMatching	Empty default.
+CKeyboard..DoClick	Tracks a press on a key like a button; the key counts only if released on it.
+CKeyboard..GetKeyRect	Position of a key: 14 letters, then 12 letters, delete and space.
+CKeyboard..ReadBlock	Empty default.
+CKeyboard..ListSelection	Empty default.
+CScrollList..IScrollList	Creates a scrolling text list with a slightly larger frame around it.
+CScrollList..StartList	Creates the up and down buttons and clears the list area.
+CScrollList..CloseList	Clears the list area and removes its buttons.
+CScrollList..DoCommand	Pages or starts smooth scrolling up or down, follows the scroll bar, closes on exit buttons.
+CScrollList..DoLeave	Stops smooth scrolling.
+CScrollList..DoIdle	Continues smooth scrolling and highlights the text under the pointer.
+CScrollList..DoClick	Works out which line was clicked and passes its text to ListSelection.
+CScrollList..ListSelection	Empty default.
+CScrollList..ScrollToLine	Jumps to a line, using a table of page line counts if there is one, else reading pages in turn.
+CCluster..ICluster	Starts an empty array that grows four slots at a time.
+CCluster..Dispose	Frees the array.
+CCluster..Add	Appends an object, growing the array if needed.
+CCluster..Offset	Finds an object's position, or -1.
+CCluster..MoreSlots	Allocates or enlarges the array by one step.
+CList..IList	Starts an empty list.
+CList..Remove	Removes an object and closes the gap, shrinking the array when enough slots are free.
+CCollection..ICollection	Sets the item count to zero.
+CObject..Dispose	Empty default.
+CGrafport..Create	Describes a picture buffer of a given coding, 4 or 8 bits a pixel, allocating it unless one is supplied.
+CGrafport..Dispose	Returns the buffer to the system.
+CGrafport..SetClip	Sets the clipping rectangle, sorting its corners.
+CMatch..AllocateBlocks	Allocates the table of list positions and the line count of each list block.
+CMatch..ReadOneBlock	Builds a text page of matching titles, shortened to fit, each with a hidden record position as a link.
+CSound..ISound	Marks the sound as not playing.
+CSound..StartSound	Loads the first 20 sectors into a looping soundmap and starts it.
+CSound..DoIdle	Refills whichever half of the 20-sector loop is not playing, pads the end with silence and stops when done.
+CSound..CloseSound	Stops the soundmap and waits long enough for its last block to finish.
+CSoundPlay..ISoundPlay	Creates the sound screen and opens SOUNDS.
+CSoundPlay..Start	Starts as a picture screen, with the sound stopped.
+CSoundPlay..DoCommand	Play, stop and restart buttons; any other command stops the sound first.
+CSoundPlay..DoIdle	Keeps the sound going, holds off the screen saver, and resets the buttons at the end.
+CTopicMenu..Initialize	Opens TOPICTREE.
+CTopicMenu..Start	Loads segment 11, creates 19 topic buttons and reads the root page of the tree.
+CTopicMenu..Close	Frees the controls, segment and memory.
+CTopicMenu..DoCommand	Turns buttons 0x12A to 0x13C into topics 0 to 18.
+CTopicMenu..GotoSelection	Finds the Nth line of the root page and opens the topic tree at its link.
+CView..IView	Sets the view's parent, port and empty frame, and adds it to the parent.
+CView..Dispose	Removes the view from its parent.
+CView..GlobalToLocal	Subtracts the origin of every enclosing view from a point.
+CView..LocalToGlobal	Adds the origin of every enclosing view to a point.
+CView..AddSubview	Adds a child view, creating the list the first time.
+CView..RemoveSubview	Removes a child view.
+CView..GetOrigin	Returns the view's origin.
+CView..GetPort	Returns the view's picture buffer.
+CView..GetMask	Returns the view's event mask.
+CView..GetFrame	Empty: it takes a rectangle but never fills it in.
+CView..SetFrame	Sets origin and size from a rectangle.
+CView..DoMouseUp	Empty default.
+CView..Quit	Returns 1.
+CViewport..IViewport	Starts a viewport with no port and default display control words.
+CViewport..Dispose	Frees the viewport's port and tables.
+CViewport..Create	Creates a picture buffer and attaches it.
+CViewport..AddPort	Attaches a picture buffer and prepares its display control words, with a grey start colour for DYUV.
+CViewport..SetDyuv	Sets the DYUV start colour for the viewport's plane.
+CDispatch..IDispatch	Creates the history stack and starts the idle timer that DimScreen uses, at 60,000 ticks.
+CResource..GetResInfo	Finds a resource by type and number in the current segment and copies its 24-byte entry.
+CResource..GetResource	Returns a pointer to a resource stored inside the current segment.
+CResource..GetSResource	The same, but searches every loaded segment.
+CResource..LoadResource	Reads a resource stored outside its segment, or copies it from the preloaded cache.
+CResource..CreatePort	Wraps a picture resource from the current segment in a CGrafport.
+CResource..CreateSPort	Wraps a picture resource from any loaded segment in a CGrafport.
+CDiscAnimation..IAnimation	Sets up the player, creating its two picture buffers unless they are supplied.
+CDiscAnimation..PrepareAnimation	Allocates the picture and load buffers.
+CDiscAnimation..FreeAnimation	Stops the animation and frees its memory.
+CDiscAnimation..Signal	Counts end-of-record and trigger signals from the disc play.
+CDiscAnimation..ResetAnimationPcb	Clears the play control block and all 32 channel lists.
+CDiscAnimation..SetAnimationPcl	Enables one channel and points it at a load buffer.
+CDiscAnimation..IsAnimationFinished	True if nothing is playing or the play has ended.
+CDiscAnimation..EorReceived	Takes one counted end-of-record signal, if any.
+CDiscAnimation..TriggerReceived	Takes one counted trigger signal, if any.
+CDiscAnimation..DoStopAnimation	Ends the play and waits for it to finish.
+CDiscAnimation..DoIdleAnimation	On each trigger, copies the new frame to the hidden buffer, swaps buffers and re-arms the channel.
+CDiscAnimation..PlayAnimation	Starts an animation: two alternating picture channels, plus sound on list 3.
+CDiscAnimation..GetCurrAnim	Returns the animation now playing.
+CMovie..IMovie	Sets up the player, creating its two picture buffers unless they are supplied.
+CMovie..Signal	Counts end-of-record and trigger signals from the disc play.
+CMovie..Start	Allocates load buffers and play lists, and wraps the screen memory as two 384x120 frames.
+CMovie..BuildMovieLcts	Writes the line tables that show the 120-line frames.
+CMovie..GetFirstFrame	Reads and unpacks the opening frame into both buffers.
+CMovie..CloseMovie	Stops the movie and frees its memory.
+CMovie..DoCommand	Play and stop, plus rebuilding the display when a menu covers or uncovers the film.
+CMovie..DoIdle	On each trigger, re-arms the channel, unpacks the frame and swaps buffers; at the end returns to the first frame.
+CMovie..ResetMoviePcb	Clears the play control block and its three channel lists.
+CMovie..SetMoviePcl	Points one channel at a five-sector load buffer.
+CMovie..IsMovieFinished	True if nothing is playing or the play has ended.
+CMovie..EorReceived	Takes one counted end-of-record signal, if any.
+CMovie..TriggerReceived	Takes one counted trigger signal, if any.
+CMovie..StopMovie	Ends the play, mutes the sound and brightens the plane behind.
+CMovie..PlayMovie	Dims the plane behind, restores the sound level and starts the disc play.
+FctObj..Create	Creates a field control table: the display instructions run once per field.
+FctObj..SetToDefault	Writes the default instructions for the plane.
+FctObj..Dispose	Deletes the table.
+FctObj..LinkLct	Links it to the visible one of a pair of line control tables.
+FctObj..SwitchLct	Swaps the pair and links the other one: the double-buffer flip.
+FctObj..SetPlte	Writes a PLTE palette into the table, 64 colours to a bank.
+FctObj..SetClutEntry	Changes one palette colour.
+FctObj..LoadDisplayParameters	Sets the picture coding.
+FctObj..SetContribution	Sets the plane's brightness, 0 to 63.
+FctObj..SetDYUVStartColor	Sets the colour each DYUV line starts from.
+FctObj..SetTransCol	Sets the plane's transparent colour.
+FctObj..SetTransparency	Sets the transparency rule for the planes.
+FctObj..Write	Writes one instruction.
+FctObj..WriteBlock	Writes a run of instructions.
+LctInitGlobals	Makes a blank line picture for each plane.
+LctObj..Create	Creates a pair of line control tables: the display instructions run on each line.
+LctObj..Dispose	Deletes both tables.
+LctObj..WriteBuff	Writes the prepared start-address column to one table.
+LctObj..InsertGrafport	Points a range of screen lines at a picture buffer.
+LctObj..WriteBlock	Writes a block of instructions to the visible or hidden table.
+SignalHandler	Passes an operating system signal to the application object.
+AsmProject	Orthographic projection: puts a point on the globe and says whether it faces the viewer.
+IDataPoint	Stores a latitude and longitude with their sines and cosines, from the table in ATLAS.DAT.
+FixLatLon	Brings a position that passed a pole or the date line back into range.
+NewRecHFill	Recursive flood fill along horizontal runs, giving up if the stack gets too deep.
+LineFloodFill	Starts a water fill at a point, only if it is land-coloured.
+FillCircle	Fills the globe's ellipse and what lies around it.
+ConvertPtoC	Converts a Pascal string to a C string.
+GetTextExtent	Returns the width and height of a map label.
+MapDrawText	Draws a map label, moved up if it would leave the bottom of the picture.
+GpCopy	Copies a rectangle between picture buffers, clipped, with a copy routine built on the stack.
+GpCopyTr	The same, skipping one transparent colour.
+GpBox	Fills a clipped rectangle, with a fill routine built on the stack.
+GpFrame	Draws a clipped rectangle outline.
+RL7_Blit	Unpacks run-length picture lines into a buffer.
+DrawCLine	Draws a line clipped to the port.
+GDrawLine	Draws an unclipped line, stepping by the larger distance.
+GDrawText	Draws a string. Each character in a FONT is a small machine-code routine that draws itself.
+GDrawChar	Draws one character by calling its routine in the FONT.
+GStringWidth	Adds up the character widths of a string.
+GCharWidth	Returns a character's width.
+GetStackAddr	Returns the stack pointer.
+Move6Longs	Copies 24 bytes.
+Move3Longs	Copies 12 bytes.
+RTRread	Reads sectors with a real-time play instead of an ordinary read, filling the play control block itself.
+PtInRect	True if a point is in a rectangle, edges included.
+SetRect	Fills in a rectangle.
+SectRect	Intersects two rectangles; 0 if they do not touch.
+OffsetRect	Moves a rectangle.
+AddRect	Smallest rectangle holding two others.
+strchr	Finds a character in a string.
+GetTicks	Reads the system tick counter straight from the OS-9 globals.
+WaitTicks	Waits a number of ticks in a busy loop.
+OS9BlockMove	Copies memory, overlapping or not, four bytes at a time when aligned.
+OS9CharInStr	True if a character is in a string.
+GetShort	Reads a 16-bit number from any address, even an odd one.
+StoreCommand	Writes an inline text code with its length and data.
+SetPtr	Moves the pointer.
+ReduceText	Shortens a string with "..." to fit a width.
+CreateRL7View	Prepares a run-length picture for scrolling.
+DuplicateRL7View	Copies a view's tables for a second copy of the same picture.
+SetUpRL7Grafport	Fills in a run-length picture's size, coding and plane.
+InitRl7View	Finds where every line of a run-length picture starts.
+next_tok	Next field of a /nvr/csd line, separated by colons.
+string_save	Copies a string into new memory.
+csd_devname	Finds the name of the Nth device of a type in /nvr/csd, the player's device list.
+csd_devparam	Finds a device's parameters in /nvr/csd by its name.
+_cstart	C start-up: clears and unpacks globals, builds the arguments, calls main.
+_stkcheck	Tracks the lowest stack use and exits with "stack overflow".
+stacksiz	Returns the most stack used so far.
+freemem	Returns the stack space never used.
+POSDIV	Divides 32-bit positive numbers, giving quotient and remainder.
+ULMULT	32-bit multiply, which the 68000 lacks.
+ULMODT	Unsigned 32-bit remainder.
+ULDIVT	Unsigned 32-bit divide.
+LMODT	Signed 32-bit remainder.
+LDIVT	Signed 32-bit divide.
+strlen	C library: string length.
+strcpy	C library: copies a string.
+strcat	C library: joins strings.
+strcmp	C library: compares strings.
+strncpy	C library: copies up to N characters.
+strncmp	C library: compares up to N characters.
+index	C library: finds a character in a string.
+atoi	C library: reads a decimal number.
+toupper	C library: converts a letter to upper case.
+getenv	C library: looks up an environment variable.
+matchit	Matches NAME against NAME=value for getenv.
+malloc	C library: takes memory from a circular free list whose blocks are tagged 8765ABCD.
+free	C library: checks a block's tag and returns it to the free list.
+realloc	C library: resizes a block.
+morecore	Asks OS-9 for more memory, in steps of at least 4,096 bytes, for malloc.
+newseg	Records a memory segment obtained by morecore.
+ourfree	Puts a block in the free list, joining it to its neighbours.
+validate	Checks that a pointer is in a known segment and has the 8765ABCD tag.
+fclose	C library: flushes and closes a file.
+fflush	C library: writes out a file's buffer.
+_flsbuf	Writes a file's buffer to disc and resets it.
+ftell	C library: position in a file.
+setbuf	C library: gives a file a buffer, or none.
+_tidyup	Closes all 32 standard files at exit.
+_iobinit	Sets up standard input, output and error.
+_initarg	Splits the command line into arguments, with quotes.
+exit	C library: closes files, then exits.
+abort	C library: stops on an illegal instruction.
+lseek	C library: moves the file position.
+sbrk	Grows the program's data area.
+ibrk	Takes memory from inside the program's stack area.
+ebrk	Takes memory from outside the program, in system-sized pieces.
+_dumprof	Empty default: a profiler hook called at exit.
