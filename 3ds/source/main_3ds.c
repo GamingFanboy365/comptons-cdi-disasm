@@ -83,15 +83,16 @@ static void legend(const char *hint) {
     text(4, 228, "SELECT main menu         START quit", 0xC618);
 }
 
-static void stop_with(const char *what, const char *why) {
+static void stop_with(const char *what, const char *why, const char *more) {
     clear(0, 0x18C5);
     text(8, 20, "Compton's Interactive Encyclopedia", 0xFFFF);
     text(8, 50, what, 0xFFE0);
     text(8, 62, why, 0xFFE0);
-    text(8, 100, "This needs your own disc, saved as a\nraw image (2352 bytes per sector):\n\n  /3ds/comptons/disc.bin\n\non the SD card. The readme says how.", 0xC618);
+    text(8, 74, more, 0xFFE0);
+    text(8, 100, "This is the empty program. Pack your\nown disc into it on a computer with\n\n  tools/make_3dsx.py\n\nor save a raw image of the disc as\n\n  /3ds/comptons/disc.bin", 0xC618);
     text(8, 210, "START to quit", 0xFFFF);
     gfxFlushBuffers();
-    trace("stopped: %s %s", what, why);
+    trace("stopped: %s %s %s", what, why, more);
     while (aptMainLoop()) {
         hidScanInput();
         if (hidKeysDown() & KEY_START) break;
@@ -200,9 +201,12 @@ int main(void) {
     legend("Reading the disc...");
     gfxFlushBuffers();
 
-    const char *e = disc_open(FOLDER "/disc.bin");
-    if (e) stop_with("disc.bin:", e);
-    else if ((e = os9_boot())) stop_with("The program did not start:", e);
+    bool packed = R_SUCCEEDED(romfsInit());              // the disc's files, inside this very .3dsx
+    const char *e = packed ? disc_open_files("romfs:") : "not packed";
+    trace("files inside: %s", e ? e : "yes");
+    if (e) e = disc_open(FOLDER "/disc.bin");
+    if (e) stop_with("The encyclopedia is not in this file.", "disc.bin on the SD card:", e);
+    else if ((e = os9_boot())) stop_with("The program did not start:", e, "");
     else {
         sound_open();
         trace("booted, sound %d", dsp);
@@ -243,7 +247,7 @@ int main(void) {
                 cost = drawn - before;
             }
             if (++frames % 300 == 0) trace("frame %lu speed %d/ms draw %lu us help %d", frames, (int)speed, (u32)(cost * 1000000ull / SYSCLOCK_ARM11), os9_help);
-            if (cpu.fault) { stop_with("The program stopped:", cpu.fault); break; }
+            if (cpu.fault) { stop_with("The program stopped:", cpu.fault, ""); break; }
             if (os9_exited) break;
 #ifdef HWTEST
             if (frames == 1200) { trace("closing from HOME"); GSPGPU_ReleaseRight(); break; }
@@ -253,6 +257,7 @@ int main(void) {
         trace("leaving");
         sound_close();
     }
+    if (packed) romfsExit();
     gfxExit();
     trace("done");
     return 0;

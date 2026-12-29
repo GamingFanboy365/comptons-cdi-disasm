@@ -38,6 +38,7 @@ static inline void wr32(u32 a, u32 v) { u16 *p = word(a); p[0] = __builtin_bswap
 // ---- disc ----
 enum { SUB_EOR = 1, SUB_VIDEO = 2, SUB_AUDIO = 4, SUB_DATA = 8, SUB_TRIGGER = 16, SUB_FORM2 = 32, SUB_EOF = 128 };
 const char *disc_open(const char *path);                 // NULL, or what went wrong
+const char *disc_open_files(const char *folder);          // the same for a folder with index.txt, see tools/make_3dsx.py
 bool disc_find(const char *name, u32 *lba, u32 *size);
 const u8 *disc_sector(u32 lba);                          // file, channel, submode, coding, then 2324 data bytes; NULL on error
 

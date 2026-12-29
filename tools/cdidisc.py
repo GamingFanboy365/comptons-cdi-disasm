@@ -1,7 +1,11 @@
 """Read-only access to a raw (2352 bytes/sector) CD-i track: label, directories, sectors."""
 import mmap
+import os
 import struct
+import subprocess
+import tempfile
 from collections import namedtuple
+from contextlib import contextmanager
 
 RAW = 2352
 SYNC = b"\x00" + b"\xff" * 10 + b"\x00"
@@ -91,3 +95,16 @@ class Disc:
         """File contents as CD-RTOS sees them: 2048 bytes per sector, cut to size."""
         n = (e.size + 2047) // 2048
         return b"".join(self.block(e.lba + i) for i in range(n))[:e.size]
+
+
+@contextmanager
+def raw_image(path):
+    """Path of a raw .bin for a .bin or, through MAME's chdman, a .chd."""
+    if not path.lower().endswith(".chd"):
+        yield path
+        return
+    with tempfile.TemporaryDirectory() as t:
+        b = os.path.join(t, "d.bin")
+        subprocess.run(["chdman", "extractcd", "-i", path, "-o", b + ".cue", "-ob", b], check=True,
+                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        yield b

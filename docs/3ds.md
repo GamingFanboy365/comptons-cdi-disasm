@@ -1,22 +1,42 @@
 # The 3DS port
 
-`3ds/` builds `comptons.3dsx`, which runs the **original program from your own disc** on a Nintendo 3DS with the Homebrew Launcher.
-It contains nothing from the disc.
+`3ds/` runs the **original program from your own disc** on a Nintendo 3DS with the Homebrew Launcher.
+You end up with one `.3dsx` that has the encyclopedia's files inside it.
 
 ## Installing
 
-You need an image of your own disc as one raw file of 2352-byte sectors (about 700 MB). From a `.chd`:
+`make` builds an empty `comptons.3dsx` with nothing from the disc in it. Pack your disc into it on a computer.
+This needs only Python, and MAME's `chdman` if your image is a `.chd`:
 
 ```bash
-chdman extractcd -i "Compton's Interactive Encyclopedia (USA) (1995).chd" -o disc.cue -ob disc.bin
+python3 tools/make_3dsx.py "Compton's Interactive Encyclopedia (USA) (1995).chd" comptons.3dsx Comptons-full.3dsx
 ```
 
-Then on the SD card:
+Copy `Comptons-full.3dsx` (about 710 MB) to `/3ds/` on the SD card. Nothing else is needed.
+**It contains the whole encyclopedia, so keep it to yourself**; only the empty one may be passed on.
+
+Inside, the files have the disc's own names and structure. `COMPTON` is one file on the disc but a file system of its own,
+so it is a folder here:
 
 ```
-/3ds/comptons/comptons.3dsx
-/3ds/comptons/disc.bin
+romfs:/
+  Abstract  Bibliography  Copyright  path_tbl
+  cdi_cmebcase1  cdi_cmebcase.stb        the program and its symbols
+  cdi_bumper  cdi_bumpdata  bumper.rtf   the Philips logo (not played)
+  COMPTON/
+    ARTICLES  DICTIONARY  TOPICTREE  TIMELINE  SEARCH  CREDITS
+    PICTURES  SLIDESHOWS  MOVIES  ANIMATIONS  SOUNDS  HELP
+    ATLAS.DAT  ATLAS_LABELS  comptonres.rsrc  DISCANIMATIONS.RTR
+    FTimeMachFuture.RTR  FTimeMachPast.RTR  STimeMachFuture.RTR  STimeMachPast.RTR
+    _directory                           COMPTON's own table of contents
+  index.txt                              where each file was on the disc (added by the packer)
 ```
+
+Give a folder's name instead of `Comptons-full.3dsx` to get the same files in a folder. In `COMPTON/` and `bumper.rtf` each sector
+keeps its 4-byte subheader (file, channel, type, coding) before 2,324 bytes of data, because the program plays them by it.
+For ordinary pictures, text and sound use `tools/extract.py`.
+
+The empty `comptons.3dsx` also runs with a raw disc image next to it, saved as `/3ds/comptons/disc.bin`.
 
 For sound the console needs its DSP firmware in `/3ds/dspfirm.cdc`. If the port says "No sound", run
 [DSP1](https://github.com/zoogie/DSP1) once; it saves the file from your own console.
@@ -49,7 +69,7 @@ while one plays the lower screen says the same thing for a 3DS ("A scrolls, B sk
 - `video.c`: replaces the video chip: display control programs, DYUV, CLUT and run-length pictures, mixing and mattes.
   Only lines that changed are worked out again
 - `sound.c`: ADPCM from the disc and from memory
-- `disc.c`: finds and reads files in the disc image
+- `disc.c`: reads the packed files, or a disc image
 - `hints.c`: the help texts in 3DS words
 - `main_3ds.c`: the console: screens, touch, buttons, sound output
 
@@ -83,6 +103,9 @@ printf 'wait 1100\nclick 142 170\nwait 300\nshot atlas.ppm\n' | ./host disc.bin
 In the emulator and in the PC build: main menu, search, topic tree, contents lists, articles, pictures, videos, animations, slide
 shows, sounds, dictionary, atlas, time machine, bookmarks, help, credits and quitting. The spoken welcome matches
 the extractor's decoding to within 4 steps in 32,768 after its first sector.
+
+All 305,236 sectors that belong to a file read the same from the packed files as from the disc image, and the packed `.3dsx` was run
+with nothing else on the emulated SD card.
 
 **Not tested: a real console.** The emulator suggests about 2.3 million 68000 instructions a second on an original 3DS, but it doesn't
 copy the console's memory delays, so expect less. See [hardware-checklist.md](hardware-checklist.md).

@@ -23,7 +23,7 @@ from PIL import Image
 
 from cdicodecs import dyuv_rgb, rl7, unpack_bw, unpack_dyuv, xa_mono
 import atlas
-from cdidisc import AUDIO, EOR, TRIGGER, VIDEO, Disc
+from cdidisc import AUDIO, EOR, TRIGGER, VIDEO, Disc, raw_image
 from compton import Container, Database
 
 RATE = 18900
@@ -384,13 +384,11 @@ def main():
         raise SystemExit(__doc__)
     path, out = sys.argv[1:3]
     what = set(sys.argv[3:]) or set("files text pictures sounds slideshows movies resources atlas timemachine icons help".split())
-    tmp = None
-    if path.lower().endswith(".chd"):
-        tmp = tempfile.TemporaryDirectory()
-        b = os.path.join(tmp.name, "d.bin")
-        subprocess.run(["chdman", "extractcd", "-i", path, "-o", b + ".cue", "-ob", b], check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-        path = b
+    with raw_image(path) as path:
+        run(path, out, what)
+
+
+def run(path, out, what):
     init(path)
     mk = lambda *p: (os.makedirs(os.path.join(out, *p), exist_ok=True), os.path.join(out, *p))[1]
     with Pool(initializer=init, initargs=(path,)) as pool:

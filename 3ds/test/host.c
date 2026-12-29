@@ -28,7 +28,8 @@ static void frame(void) {
 static void run(int n) { while (n-- > 0 && !cpu.fault && !os9_exited) frame(); }
 
 int main(int argc, char **argv) {
-    const char *e = argc > 1 ? disc_open(argv[1]) : "usage: host disc.bin [save] [sound.raw]";
+    const char *e = argc > 1 ? disc_open_files(argv[1]) : "usage: host FOLDER-or-disc.bin [save] [sound.raw]";
+    if (argc > 1 && e) e = disc_open(argv[1]);
     if (argc > 2) save_path = argv[2];
     if (argc > 3) wav = fopen(argv[3], "wb");
     if (!e) e = os9_boot();

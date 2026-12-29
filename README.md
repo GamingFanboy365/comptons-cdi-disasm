@@ -62,8 +62,8 @@ updates the tracker.
 
 ## On a Nintendo 3DS
 
-`3ds/` is a homebrew port that runs the original program from your own disc image, with touch, 3DS buttons and
-3DS-worded help. [docs/3ds.md](docs/3ds.md) has the installation and controls. It works in the Azahar emulator and
+`3ds/` is a homebrew port that runs the original program, with touch, 3DS buttons and 3DS-worded help.
+`tools/make_3dsx.py` packs your own disc's files into it, in their original structure, so it is one file. [docs/3ds.md](docs/3ds.md) has the installation and controls. It works in the Azahar emulator and
 **has not been tried on a real console yet**; [docs/hardware-checklist.md](docs/hardware-checklist.md) lists what to check.
 
 ## Licence
