@@ -106,6 +106,43 @@ def do_text(job):
     return len(t)
 
 
+KINDS = ("ARTICLES", "PICTURES", "SLIDESHOWS", "ANIMATIONS", "MOVIES", "SOUNDS")  # result types 0 to 5
+
+
+def do_search(job):
+    """The word index: which records hold each word, and where in the text it stands."""
+    out, first, last = job
+    f = C["SEARCH"]
+    db = Database(C, f)
+    titles = [{(r.page, r.slot): r.key for r in Database(C, C[k])} for k in KINDS]
+    n = 0
+    with open(out, "w", encoding="utf-8") as o:
+        if first == db.first:
+            o.write("word\tkind\ttitle\tline\tcolumn\n")
+        for r in db.scan(first, last):
+            page, slot, left = r.sector, r.raw[0x20], sum(struct.unpack_from(">6H", r.raw, 0x22))
+            b = C.block(f, db.data_at + page)
+            while left:
+                if slot >= struct.unpack_from(">H", b)[0]:
+                    page, slot = page + 1, 0
+                    b = C.block(f, db.data_at + page)
+                p, s, kind, line, col = struct.unpack_from(">HBBHH", b, 2 + slot * 8)
+                o.write("%s\t%s\t%s\t%d\t%d\n" % (r.key, KINDS[kind].lower(), titles[kind][p, s], line, col))
+                slot, left, n = slot + 1, left - 1, n + 1
+    return n
+
+
+def do_labels(out):
+    n = 0
+    with open(out, "w", encoding="utf-8") as o:
+        o.write("name\tid\tlongitude\tlatitude\tzoom\n")
+        for r in Database(C, C["ATLAS_LABELS"]):
+            num, lon, lat, zoom = struct.unpack_from(">IiiI", r.raw, 0x20)
+            o.write("%s\t%d\t%.2f\t%.2f\t%d\n" % (r.key, num, lon / 100, lat / 100, zoom))
+            n += 1
+    return n
+
+
 def do_index(job):
     name, path = job
     with open(path, "w", encoding="utf-8") as o:
@@ -378,8 +415,12 @@ def main():
                     tj.append((n, a, min(a + step, C[n].count), os.path.join(d, "%s_%02d.txt" % (n, k))))
             jobs.append(("text characters", pool.map_async(do_text, tj, 1), sum))
             ij = [(n, os.path.join(d, n + ".index.tsv")) for n in
-                  ("ARTICLES", "DICTIONARY", "TIMELINE", "TOPICTREE", "SEARCH", "ATLAS_LABELS")]
+                  ("ARTICLES", "DICTIONARY", "TIMELINE", "TOPICTREE")]
             jobs.append(("indexes", pool.map_async(do_index, ij, 1), len))
+            db = Database(C, C["SEARCH"])
+            jobs.append(("search entries", pool.map_async(do_search, [(os.path.join(d, "SEARCH_%02d.tsv" % k), a,
+                        min(a + 399, db.last)) for k, a in enumerate(range(db.first, db.last + 1, 400))], 1), sum))
+            jobs.append(("map gazetteer", pool.map_async(do_labels, [os.path.join(d, "ATLAS_LABELS.tsv")]), sum))
         if "movies" in what:
             mj = [(n, r.sector, r.nsect, r.key, mk(n.lower())) for n in ("MOVIES", "ANIMATIONS")
                   for r in Database(C, C[n])]

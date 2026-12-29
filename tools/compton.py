@@ -46,7 +46,11 @@ class Database:
         self.data_at, self.data_count, self.records = struct.unpack_from(">HII", h, 0x40)
 
     def __iter__(self):
-        for p in range(self.first, self.last + 1):
+        return self.scan(self.first, self.last)
+
+    def scan(self, first, last):
+        """Records on index pages first to last."""
+        for p in range(first, last + 1):
             b = self.c.block(self.f, p)
             n, page = struct.unpack_from(">HI", b, 0)
             o = 2

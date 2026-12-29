@@ -24,6 +24,18 @@ data sector count at 0x42, record count at 0x46. Index pages hold a `u16` count,
 | 0x12, 0x14 | key offset, record length |
 | 0x16, 0x1A | first data sector, sector count |
 
+The hash page holds one `u32` per index page, for the first key on that page: its first six letters as a base-26 number,
+capitals or not, with anything that is not a letter left out. The top bit means the page before may hold a match too.
+Computed and stored values agree for all 32 pages of `ATLAS_LABELS`.
+
+`SEARCH` has 100,000 words. After the common part each record has the first entry's slot (`u8` at 0x20; the first data
+sector is counted from the start of the data) and six `u16` counts at 0x22, one per kind. The data sectors hold a `u16` count
+and 8-byte entries: `u16` page, `u8` slot, `u8` kind, `u16` line, `u16` column. Page and slot name a record in, by kind,
+`ARTICLES`, `PICTURES`, `SLIDESHOWS`, `ANIMATIONS`, `MOVIES` or `SOUNDS`.
+Check: all 1,438,573 entries point at a real record of their kind, and the kinds add up to the stored counts for every word.
+
+`ATLAS_LABELS` has 1,062 places: `u32` number at 0x20, longitude and latitude in hundredths of a degree, zoom.
+
 ## Pictures
 
 After the common part: width 0x28, height 0x2A, CLUT offset 0x32, data offset 0x34, size 0x3A, art code 0x3E,

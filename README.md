@@ -8,10 +8,10 @@ a byte-matching 68000 disassembly, notes on every file format, and an extractor 
 <!-- progress -->
 | Goal | Progress |
 |---|---|
-| **Overall** | `###################.`  99.1% |
+| **Overall** | `####################` 100.0% |
 | Disassembly | `####################` 100.0% |
 | Understanding | `####################` 100.0% |
-| Assets | `###################.`  97.2% |
+| Assets | `####################` 100.0% |
 | 3DS port (`.3dsx`) | `....................`   0.0% |
 <!-- /progress -->
 
@@ -60,7 +60,6 @@ updates the tracker.
 
 ## Roadmap
 
-1. Decode the word search index (`SEARCH`), and check the function descriptions in more depth.
 2. Later: a `.3dsx` homebrew port, a pocket encyclopedia for the Nintendo 3DS that reads data extracted from
    your own disc.
 

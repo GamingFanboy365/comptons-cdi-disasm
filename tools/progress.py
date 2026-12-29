@@ -12,10 +12,10 @@ from compton import Container
 from os9mod import Module, symbols
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-# What tools/extract.py turns into ordinary files. SEARCH and ATLAS_LABELS only get an index dump.
+# What tools/extract.py turns into ordinary files.
 DECODED = set("comptonres.rsrc ARTICLES DICTIONARY TIMELINE TOPICTREE SLIDESHOWS SOUNDS PICTURES "
               "CREDITS MOVIES ANIMATIONS ATLAS.DAT HELP DISCANIMATIONS.RTR "
-              "FTimeMachFuture.RTR FTimeMachPast.RTR STimeMachFuture.RTR STimeMachPast.RTR".split())
+              "FTimeMachFuture.RTR FTimeMachPast.RTR STimeMachFuture.RTR STimeMachPast.RTR SEARCH ATLAS_LABELS".split())
 
 
 def bar(p):
@@ -69,7 +69,7 @@ def main():
             "the code, some of it only in outline. None has been checked by running the program.", "",
             "## Asset files", "", "| File | Sectors | Extracted |", "|---|--:|---|"]
     out += ["| `%s` | %s | %s |" % (x.name, f"{x.count:,}", "yes" if x.name in DECODED else
-            "index only" if x.name in ("SEARCH", "ATLAS_LABELS") else "no") for x in vf]
+            "no") for x in vf]
     open(os.path.join(ROOT, "PROGRESS.md"), "w").write("\n".join(out) + "\n")
     readme = os.path.join(ROOT, "README.md")
     head, rest = open(readme).read().split("<!-- progress -->\n", 1)

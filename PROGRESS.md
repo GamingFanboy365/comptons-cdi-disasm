@@ -4,10 +4,10 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 
 | Goal | Progress | Measured as |
 |---|---|---|
-| **Overall** | `###################.`  99.1% | plain average of the next three rows |
+| **Overall** | `####################` 100.0% | plain average of the next three rows |
 | Disassembly | `####################` 100.0% | 203,422 of 203,422 bytes in modules that rebuild byte for byte |
 | Understanding | `####################` 100.0% | 723 of 723 named functions described in [functions.tsv](docs/functions.tsv); 114 of those are trivial (system call wrappers, empty methods) |
-| Assets | `###################.`  97.2% | 295,919 of 304,495 `COMPTON` sectors in files the extractor decodes |
+| Assets | `####################` 100.0% | 304,495 of 304,495 `COMPTON` sectors in files the extractor decodes |
 | 3DS port (`.3dsx`) | `....................`   0.0% | not started; planned after the disassembly |
 
 ## Modules
@@ -32,9 +32,9 @@ Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept a
 | `DICTIONARY` | 16,569 | yes |
 | `TIMELINE` | 928 | yes |
 | `TOPICTREE` | 780 | yes |
-| `SEARCH` | 8,542 | index only |
+| `SEARCH` | 8,542 | yes |
 | `ATLAS.DAT` | 213 | yes |
-| `ATLAS_LABELS` | 34 | index only |
+| `ATLAS_LABELS` | 34 | yes |
 | `FTimeMachFuture.RTR` | 3,217 | yes |
 | `FTimeMachPast.RTR` | 3,217 | yes |
 | `STimeMachFuture.RTR` | 6,529 | yes |
