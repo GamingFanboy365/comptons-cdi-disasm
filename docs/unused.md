@@ -37,6 +37,12 @@ never wired up, and some are striking:
 
 These names are ours; the driver has no symbols. Its polling starts by itself, so not calling `StartPolling` is no loss.
 
+## Two help messages nobody can hear
+
+The disc has 82 spoken help messages, found by number. Comparing the table with every place that asks for one leaves two that no
+code requests: **4** (4.5 seconds, filed with the main menu's) and **201** (1.5 seconds, filed with the time machine's).
+Extract `help` to get `help_0004.wav` and `help_0201.wav`. We have not transcribed them.
+
 ## A disabled preloader
 
 `CResource..IResource` has code to keep screen artwork in spare memory, and `LoadSegment` knows how to use it. The

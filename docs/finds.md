@@ -22,7 +22,15 @@
 - **Movies ignore their own size.** The index says 384x240. `CMovie..GotoMovie` hard-codes 136x90, played at about
   15 frames a second and doubled on screen.
 - **Time travel is a fast or slow film.** There are `F` and `S` versions of the past and future trips, the `S` ones
-  twice as long. Presumably fast and slow.
+  twice as long. The code confirms it: press play twice and it switches from `S` to `F`.
+- **Going back in time is a second film.** The console cannot play backwards, so each trip was pressed again in reverse order.
+- **Clickable film.** Every time machine frame carries the positions of the cards flying past, so a click can hit one.
+- **The present moved.** The table of time periods ends at "1986-1992", but the screen says "1986-1994". The same table has a
+  period called "1945-1050".
+- **Nothing is ever deleted.** The program's C++ `delete` does nothing at all. Objects come out of one 38,000-byte block, and
+  if it runs out you get "class overflow".
+- **Roman numerals stop at X.** `Roman` knows only I, V and X, so it cannot read an L, C, D or M.
+- **Twelve bookmarks.** They live in the player's own memory, in a file that starts with `DEADFACE`. A 13th pushes out the oldest.
 - **Blank sectors are not blank.** They hold the CD scrambler sequence, what you get by scrambling zeros once too often.
 
 ## The atlas

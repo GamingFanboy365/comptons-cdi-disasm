@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure progress against your own disc image and write PROGRESS.md:  progress.py DISC.bin"""
+"""Measure progress against your own disc image and write PROGRESS.md and the README's progress table:  progress.py DISC.bin"""
 import filecmp
 import json
 import os
@@ -14,7 +14,8 @@ from os9mod import Module, symbols
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 # What tools/extract.py turns into ordinary files. SEARCH and ATLAS_LABELS only get an index dump.
 DECODED = set("comptonres.rsrc ARTICLES DICTIONARY TIMELINE TOPICTREE SLIDESHOWS SOUNDS PICTURES "
-              "CREDITS MOVIES ANIMATIONS ATLAS.DAT".split())
+              "CREDITS MOVIES ANIMATIONS ATLAS.DAT HELP DISCANIMATIONS.RTR "
+              "FTimeMachFuture.RTR FTimeMachPast.RTR STimeMachFuture.RTR STimeMachPast.RTR".split())
 
 
 def bar(p):
@@ -64,11 +65,18 @@ def main():
     out += ["", "Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept as raw words are "
             "instructions GNU as would encode differently; the instruction is in the comment.", "",
             "\"Matching\" does not mean \"understood\". The function names come from the symbol file on the disc, "
-            "so the Understanding row is the honest one.", "",
+            "so the Understanding row matters more. It counts functions with a one-line description, written from reading "
+            "the code, some of it only in outline. None has been checked by running the program.", "",
             "## Asset files", "", "| File | Sectors | Extracted |", "|---|--:|---|"]
     out += ["| `%s` | %s | %s |" % (x.name, f"{x.count:,}", "yes" if x.name in DECODED else
             "index only" if x.name in ("SEARCH", "ATLAS_LABELS") else "no") for x in vf]
     open(os.path.join(ROOT, "PROGRESS.md"), "w").write("\n".join(out) + "\n")
+    readme = os.path.join(ROOT, "README.md")
+    head, rest = open(readme).read().split("<!-- progress -->\n", 1)
+    tail = rest.split("<!-- /progress -->\n", 1)[1]
+    rows = [r.rsplit(" | ", 1)[0] + " |" for r in out[out.index("| Goal | Progress | Measured as |") + 2:][:5]]
+    table = "\n".join(["| Goal | Progress |", "|---|---|"] + rows)
+    open(readme, "w").write(head + "<!-- progress -->\n" + table + "\n<!-- /progress -->\n" + tail)
     print("overall %.1f  disassembly %.1f  understanding %.1f  assets %.1f  code %d" % ((m + d + a) / 3, m, d, a, code))
 
 

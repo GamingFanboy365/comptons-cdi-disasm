@@ -441,3 +441,283 @@ sbrk	Grows the program's data area.
 ibrk	Takes memory from inside the program's stack area.
 ebrk	Takes memory from outside the program, in system-sized pieces.
 _dumprof	Empty default: a profiler hook called at exit.
+_stkchec	C runtime: checks the stack has room and tracks its lowest point.
+evnull	Four zero bytes, not code; the initial data keeps its address.
+gc_ptn	Wrapper around a video driver call: sets the cursor's shape, size and hot spot.
+pt_coord	Wrapper around a video driver call: reads the pointer's buttons, x and y.
+GpFrame2	Draws a rectangle outline, straight to memory; a variant of GpFrame.
+ScrollRL7View	Points an RL7 view at a new top left corner by patching its table of line starts.
+ClearBuff	Zeroes memory quickly, many registers at a time.
+_A5Init	Not code: a label on the packed starting values of the globals.
+movstr	Copies a string and turns its end marker into a space; builds command lines for os9exec.
+bytcpy	Copies a given number of bytes and returns the end of the copy.
+os9exec	OS-9 library: packs arguments and environment into one block and starts a program, loading it if needed.
+modloadp	OS-9 library: loads a module, trying each folder in PATH.
+_setbase	C library: gives a file its buffer, after asking whether it is a terminal or a disk file.
+refree	C library: returns a block to the free list and joins it to its neighbours.
+memcpy	C library: copies memory, choosing direction so that overlaps are safe.
+access	C library: tests a file by opening and closing it.
+makdir	Wrapper around the make-directory system call.
+creat	C library: creates a file, or opens and empties one that exists.
+intercep	OS-9 library: installs the program's signal handler.
+_sigint	Second name for the start of intercep.
+sigmask	Wrapper around the signal mask system call.
+sleep	Turns seconds into 256ths and falls through into tsleep.
+_parsepath	OS-9 library: measures the path name at the start of a string.
+_getsys	Wrapper around the system call that reads a system variable.
+_sysdbg	Wrapper around the system debugger call.
+chainc	OS-9 library: replaces this program with another, with a chosen number of open files.
+chain	OS-9 library: replaces this program with another.
+os9forkc	OS-9 library: starts another program, with a chosen number of open files.
+os9fork	OS-9 library: starts another program; also holds the code shared by chain and chainc.
+getstat	OS-9 library: file status calls, picking the register layout by code.
+_sysret	Shared ending for system calls: returns the result, or falls into _os9err.
+_os9err	Shared ending for system calls: stores errno and returns -1.
+_sysret0	Shared ending for system calls: returns 0, or goes to _os9err.
+srqcmem	Wrapper around the system call for memory of a chosen kind.
+main	Starts the hardware, allocates the class memory, creates the application, centres the pointer and runs it.
+PanicExit	Shows an error message for a while, then ends the program.
+Exit	Closes every file the program has open and exits.
+__nw	C++ new: hands out the next bytes of one 38,000-byte block, or panics with "class overflow".
+__dl	Empty in effect: C++ delete, which gives nothing back.
+ReleaseHardware	Empty.
+InitPrepareName	Sets the character table and options PrepareName uses.
+WebsterName	Switches PrepareName's extra cases for dictionary words on or off.
+Roman	Reads a Roman numeral made of I, V and X and writes it as two digits.
+NearChar	Maps an accented or special character to the plain one it sorts as.
+stricmp	Compares two strings, ignoring case.
+DisplayRL7View	Scrolls an RL7 view and writes the matching line table to the screen.
+CAtlasMap..ObstacleEncountered	Tests whether a rectangle overlaps any label or symbol already placed.
+CAtlasMap..GoodChoice	If a spot is free, keeps it when it is nearer the point than the best so far.
+CAtlasMap..CheckUpDown	Tries a label where it is, then just above and just below the obstacle.
+CAtlasMap..CheckLeftRight	Tries a label left and right of the obstacle, with CheckUpDown at each.
+CAtlasMap..RePlaceLabel	Searches around the obstacles for the free spot nearest a label's point.
+CAtlasMap..EasyCheck	Tests that a label is inside the map and clear of the other points and labels.
+CAtlasMap..EasyRePlaceLabel	Tries a few fixed positions around a label's point.
+CAtlasMap..DrawLabels	Places every visible label without overlaps, then draws its symbol and text.
+CBookmark..Initialize	Sets up the list and opens the bookmark file in the player's memory, or creates it with the mark 0xDEADFACE.
+CBookmark..Start	Loads segment 2, creates the buttons and lists the bookmarks.
+CBookmark..Close	Frees the list, controls, segment and memory.
+CBookmark..ReadBookmark	Reads the bookmark file: a 10-byte header, then 62 bytes per mark.
+CBookmark..WriteBookmark	Writes the header and marks back to the bookmark file.
+CBookmark..DoCommand	Add a bookmark (0x119), switch delete mode (0x11A), or leave.
+CBookmark..AddMark	Adds a mark, dropping the oldest once there are 12, and saves.
+CBookmark..DoClick	Passes the click to the list, except in help mode.
+CBookmark..DisplayMarkList	Shows the list from the top.
+CBookmark..ReadBlock	Builds the list's text page: an icon for the kind and the title of each mark.
+CBookmark..ListSelection	In delete mode removes the mark; otherwise opens the screen for its kind.
+CBookmark..DoIdle	In delete mode changes the pointer's shape while it is over the list.
+CBookmark..GetName	Looks up a mark's title; an atlas mark is simply called "ATLAS".
+CBookmark..GetType	Turns the database a mark points into into an icon number, 0 to 7.
+CCmeArticle..Initialize	Sets up the article text view and opens ARTICLES.
+CCmeArticle..Start	Loads segment 5, creates the buttons and opens the article on top of the history.
+CCmeArticle..GotoArticle	Reads an article, finds its title and first line, and draws it.
+CCmeArticle..Close	Frees the text view, controls, segment and memory.
+CCmeArticle..ClearTitle	Blanks the title bar.
+CCmeArticle..DrawTitle	Draws the title.
+CCmeArticle..DoCommand	Outline button (0x120), bookmarks, or back, which returns to the linked word and blinks it.
+CCmeArticle..DoClick	Passes the click to the text, except in help mode.
+CCmeArticle..ListSelection	Follows a link to its screen, or looks a plain word up in the dictionary; also picks from the outline.
+CCmeArticle..ReadBlock	Reads one 2 KB page of the article through the cache.
+CContent..Initialize	Sets up the title index: a keyboard and a list.
+CContent..Start	Loads segment 4, creates the buttons and opens the last used index.
+CContent..Close	Remembers which index was open and frees everything.
+CContent..DoCommand	Buttons 0x124 to 0x129 switch between the six indexes.
+CContent..DoClick	Passes the click to the keyboard, except in help mode.
+CContent..DisplayMatching	Lists the titles that match what has been typed.
+CContent..ReadBlock	Reads one page of matching titles.
+CContent..ListSelection	Opens the chosen title on the screen for its index.
+CMainMenu..Initialize	Sets up the icon player on DISCANIMATIONS.RTR.
+CMainMenu..Start	Loads segment 1; on the first visit shows the title art while message 2000 plays.
+CMainMenu..Close	Stops the icon animation and frees everything.
+CMainMenu..DoClick	Opens the screen for one of the six icons, or plays its spoken help.
+CMainMenu..DoCommand	Command 14 opens the credits; the rest go to the application.
+CMainMenu..DoIdle	Animates and captions the icon under the pointer.
+CMainMenu..StopIconAnim	Stops the animation and redraws the still icon.
+CME..PreStartUpAction	Finishes the bookmark file's path and plays the Philips logo.
+CME..StartUpAction	Opens the shared files and creates every screen, the cache and the dictionary index.
+CME..Initialize	Creates the file, resource, command, view and control objects and loads the help table and fonts.
+CME..HideContext	Fades both picture planes to black.
+CME..ShowContext	Fades both picture planes back in, at a chosen speed or at once.
+CME..DoCommand	The buttons every screen has: help mode, back, exit to the menu, bookmarks.
+CME..DoTransition	Dissolves from the old screen to a new background.
+CME..OpenFrame	Grows a picture out from the middle of its frame.
+CME..CloseFrame	Shrinks a picture's frame away.
+CME..ErrorMessage	Clears the screen and shows a numbered message until a click.
+CME..PlayHelp	Chooses the spoken message for a button, by screen and command.
+CME..PlayHelpMsg	Finds a message in the help table and plays its channel of HELP until it ends or a click.
+CPicture..IPicture	Sets up the picture viewer and opens PICTURES.
+CPicture..Start	Loads the viewer's art and buttons and opens the picture on top of the history.
+CPicture..GotoPicture	Reads a picture into memory and opens its frame.
+CPicture..RefreshPicture	Draws the picture by type: RL7 (8), DYUV (100) or grey (101).
+CPicture..RefreshButtons	Enables the next, previous, caption and article buttons that apply.
+CPicture..DoCommand	Next, previous, caption, the related article, bookmarks, or leave.
+CPicture..DoClick	Hides or shows the buttons over a large picture, or speeds up scrolling at an edge.
+CPicture..DoIdle	Near an edge shows an arrow pointer and scrolls a picture larger than the screen.
+CPicture..ScrollSmallImage	Slides the picture up from behind its caption, or back.
+CPicture..Close	Closes the picture, restores colours and pointer and frees everything.
+CPicture..ClosePicture	Shrinks the picture's frame away, or clears a full-screen one.
+CCaption..ICaption	Creates the caption view and its drawing port.
+CCaption..GetCaptionRect	Works out the caption box: 320 wide, four lines high, centred near the bottom.
+CCaption..StartCaption	Draws the caption box, its scroll buttons and the first page of text.
+CCaption..DoCommand	Passes leaving commands to the owner and scrolling to the text.
+CCaption..CloseCaption	Removes the buttons and restores the lines behind the box.
+CCaption..ListSelection	Looks the clicked word up in the dictionary.
+CCaption..ReadBlock	Copies the caption from memory instead of reading the disc.
+CSearch..Initialize	Sets up the word search: keyboard, list and three word boxes; opens SEARCH.
+CSearch..Start	Loads segment 3, creates the buttons and restores the last words.
+CSearch..Close	Frees the keyboard, controls, segment and memory.
+CSearch..DoCommand	Search (0x105) saves the words and opens the results; back restores the previous search.
+CSearch..DoClick	Selects one of the three word boxes, or passes the click to the keyboard.
+CSearch..ListSelection	Puts the chosen index word in the current box.
+CSearch..DisplayMatching	Lists the index words that match what has been typed.
+CSearch..ReadBlock	Reads one page of matching words.
+CSearch..DoIdle	Passes idle time to the keyboard.
+CSearch..DrawSelection	Draws a word box's artwork, selected or not.
+CSearch..DrawSelectText	Draws a word box with its word, shortened to fit.
+CSearchResult..Initialize	Sets up the result list and its index reader.
+CSearchResult..Start	Loads segment 22, creates the buttons and runs the search.
+CSearchResult..Close	Frees the index, controls, segment and memory.
+CSearchResult..DoCommand	Six buttons (0x124 to 0x129) show or hide each kind of result.
+CSearchResult..DoClick	Passes the click to the list, except in help mode.
+CSearchResult..ListSelection	Opens the chosen result on the screen for its kind.
+CSearchResult..ReadBlock	Builds a page of results: an icon and the title of each.
+CSearchResult..GetIndice	Reads each word's hits from SEARCH and keeps only what contains every word.
+CSearchResult..DisplayMatching	Keeps the hits of the kinds switched on and lists them.
+CSearchResult..DisplayResult	Draws the number of results.
+CSlideShow..Initialize	Opens SLIDESHOWS and CREDITS.
+CSlideShow..Start	Loads segment 19, allocates picture and sound buffers and opens the show on top of the history.
+CSlideShow..GotoSlideShow	Reads a show's slide table and caption, then starts it.
+CSlideShow..DoCommand	Play, pause, next and previous slide, caption, the related article, or leave.
+CSlideShow..Close	Stops the sound, fades out and frees everything.
+CSlideShow..DoClick	Pauses a running show; otherwise shows or hides the buttons. Leaves the credits.
+CSlideShow..DoIdle	Reads and decodes the next slide, dissolves to it on time and keeps the sound buffer full.
+CSlideShow..Pause	Stops the sound and shows the buttons.
+CSlideShow..Resume	Works out the place in the narration, refills the sound buffer and carries on.
+CSlideShow..SetStartSlide	Jumps to a slide while paused.
+CSlideShow..ShowControlBar	Moves the slide to the back plane and draws the button bar over it.
+CSlideShow..HideControlBar	Hides the button bar.
+CSlideShow..DoSlideShow	Starts a show from its first slide, sound included.
+CSlideShow..UpdateButtons	Enables the buttons that apply to this slide.
+CTimeMachEvents..Initialize	Sets up the event list and opens TIMELINE.
+CTimeMachEvents..Start	Loads segment 9, creates the buttons and scroll bar and lists a period's events.
+CTimeMachEvents..Close	Remembers the period and position and frees everything.
+CTimeMachEvents..DoCommand	Moves to another of the 29 periods by button or scroll bar.
+CTimeMachEvents..DoClick	Passes the click to the list.
+CTimeMachEvents..DisplayEventList	Reads a period's events into one long text page, shortens the lines and shows it.
+CTimeMachEvents..ReadBlock	Points all four text pages at the prepared list.
+CTimeMachEvents..ListSelection	Opens the article for the chosen event.
+CTimeMachEvents..DoIdle	Passes idle time to the list.
+CTimeMachTravel..Initialize	Opens the four time machine films.
+CTimeMachTravel..Start	Loads segment 9, creates the buttons, scroll bar and three frame buffers and shows the first frame.
+CTimeMachTravel..Close	Stops the film and frees everything.
+CTimeMachTravel..DoCommand	Play either way (again for fast), stop, step or jump to a period, or open its events.
+CTimeMachTravel..DoIdle	At each end-of-frame signal shows the next buffer and updates the period and buttons.
+CTimeMachTravel..DoClick	A click inside one of the frame's boxes opens the period's events.
+CTimeMachTravel..DisplayTimePeriod	Draws the name of the current period.
+CTimeMachTravel..GetFrameID	Gives the frame where a period starts, for the slow or fast film.
+CTimeMachTravel..GetTimePeriod	Finds the period a frame belongs to.
+CTimeMachTravel..GetFrameInfo	Turns a frame number into a sector and channel.
+CTimeMachTravel..SetAnimStart	Moves the film to a frame.
+CTimeMachTravel..LoadOneFrame	Reads and shows a single frame.
+CTimeMachTravel..PlayAnim	Plays towards the present.
+CTimeMachTravel..ReverseAnim	Plays towards the past, using the backwards film.
+CTimeMachTravel..StopAnim	Stops the film at the current frame.
+CTimeMachTravel..LinkFrame	Points the display at a frame's RL7 data from screen line 77.
+CTopicTree..Initialize	Sets up the topic list and the port for the path.
+CTopicTree..Start	Loads segment 12, rebuilds the path from the history and shows the topic.
+CTopicTree..BuildPathFromStack	Walks back through the history to rebuild the path.
+CTopicTree..Close	Frees the list, controls, segment and memory.
+CTopicTree..DoCommand	Back goes up a level; the arrows scroll along the path.
+CTopicTree..DisplayTopicList	Reads and draws the current topic's page.
+CTopicTree..ReadBlock	Reads one 2 KB page of TOPICTREE through the cache.
+CTopicTree..ListSelection	Goes down into a subtopic (0x8A) or opens an article (0x83).
+CTopicTree..DisplayIdentifier	Draws the whole path off screen and copies the visible part.
+CTopicTree..DisplayPath	Draws one step of the path and returns its width.
+CTopicTree..GetPath	Copies one step's record out of the path.
+CTopicTree..GetPathSelection	Finds the step of the path under a point.
+CTopicTree..DoIdle	Highlights the step of the path under the pointer.
+CTopicTree..DoClick	Jumps back to the clicked step of the path.
+CTopicTree..AddPath	Adds a step to the path, up to nine.
+CTopicTree..RemoveLastPath	Drops the last step.
+CVideoPlay..Start	Loads the video screen, creates its buttons and opens the film on top of the history.
+CVideoPlay..Close	Closes the film's frame and frees everything.
+CVideoPlay..GotoMovie	Shows a film's title and reads its caption record.
+CVideoPlay..DoCommand	Play, stop, next and previous film, the related article, bookmarks, or leave.
+CVideoPlay..DoIdle	Passes idle time to the film.
+CVideoPlay..Signal	Passes the disc's signal to the film.
+CVideoPlay..UpdateButtons	Enables the buttons that apply; also asks the unused MPEG player whether it has finished.
+CVideoPlay..DoClick	A click while the film runs stops it.
+CVideoPlay..DisplayText	Draws the title over the film area, centred and wrapped.
+CText..IText	Sets up a text view: four pages, line height, lines per screen.
+CText..StartText	Loads and draws the first page and sets the scroll bar's range.
+CText..DrawPage	Draws the visible lines, reading more pages as needed.
+CText..ClearPage	Blanks the text area and the spare line below it.
+CText..ClearOffscreen	Blanks the spare line used for smooth scrolling.
+CText..GetWord	Finds the word or link at a position in a line, and where it is drawn.
+CText..NextPage	Moves down a screen and updates the scroll bar.
+CText..SkipNextPage	Moves down some lines, loading the next page when needed.
+CText..PrevPage	Moves up a screen and updates the scroll bar.
+CText..SkipPrevPage	Moves up some lines, loading the page before when needed.
+CText..ReadBlock	Empty: each kind of text supplies its own.
+CText..SetHiliteMode	Chooses whether whole lines or single links light up.
+CText..HiliteText	Lights up the word, link or line under the pointer.
+CText..DrawOneLine	Draws one line if it is on screen.
+CText..SmoothScrollDown	Moves the text up one pixel by reordering screen lines, not pixels.
+CText..SmoothScrollUp	Moves the text down one pixel the same way.
+CText..ResetLCT	Puts the screen lines back in order.
+CText..BuildLCT	Writes the line order to the display's line table.
+CText..DrawIcon	Draws an inline picture from the resources.
+CText..LineSize	Measures a line up to a given character.
+CText..BlinkText	Flashes a link, to show where you came from.
+CText..DoCommand	Enables or disables the scroll buttons at the ends of the text.
+CControl..IControls	Allocates the table of controls, 66 bytes each.
+CControl..DisposeControls	Marks every control as unused.
+CControl..CreateButton	Adds a button from a Btn resource, with its artwork.
+CControl..CreateScrollBar	Adds a scroll bar from an Scbr resource, with its artwork.
+CControl..DrawControl	Draws a control in one of its states.
+CControl..UpdateBox	Moves a scroll bar's box to match its value.
+CControl..MoveBox	Draws a scroll bar with its box at a position.
+CControl..ShowControl	Shows a control.
+CControl..ShowControls	Shows every control.
+CControl..HideControl	Hides a control and blanks its area.
+CControl..HideControls	Hides every control.
+CControl..DeleteControl	Disables a control and frees its slot.
+CControl..DisableControl	Greys out a control.
+CControl..EnableControl	Makes a control usable and draws it.
+CControl..RefreshControl	Redraws a control if it is visible.
+CControl..RefreshControls	Redraws every visible control.
+CControl..GetControlInfo	Finds a control's record by number.
+CControl..DoPtrDown	Finds the control under a press, draws it pressed and starts a scroll bar drag.
+CControl..DoPtrUp	Sends the control's command if the button is released over it.
+CControl..DoIdle	Drags a scroll bar's box, or draws the button under the pointer lit up.
+CControl..SetCtlMin	Sets a scroll bar's lowest value, disabling it if the range is empty.
+CControl..SetCtlMax	Sets a scroll bar's highest value, disabling it if the range is empty.
+CControl..SetCtlValue	Sets a control's value within its range and redraws it.
+CControl..GetCtlValue	Returns a control's value.
+CVideo..SwitchOneLct	Swaps one plane's two line tables.
+CVideo..IVideo	Sets up the display: size, two planes, their tables and the pointer.
+CVideo..SetCompatMode	Reads the player's settings for a 525 or 625 line screen, and TV or monitor.
+CVideo..Dispose	Stops the display and frees its tables and views.
+CVideo..ShowCursor	Shows the pointer.
+CVideo..HideCursor	Hides the pointer.
+CVideo..InizCursor	Sets the pointer's origin, position, colour and shape.
+CVideo..MoveCursor	Moves the pointer, doubling the coordinates.
+CVideo..StopVideo	Stops running the display tables.
+CVideo..ActiveVideo	Starts running the display tables.
+CVideo..RefreshPlanes	Rebuilds the line tables from the views and switches to them.
+CVideo..LockScreen	Holds back display updates.
+CVideo..UnlockScreen	Allows display updates again and refreshes.
+CVideo..BuildLineTable	Works out which view each screen line shows on each plane.
+CVideo..BuildLctsFromLineTable	Turns that into display instructions for every line.
+CVideo..SetPlte	Loads a palette into a plane.
+CVideo..SetClutEntry	Sets one palette colour.
+CVideo..SetTransCol	Sets a plane's see-through colour.
+CVideo..SetTransparency	Sets how a plane decides what is see-through.
+CVideo..SetPlaneOrder	Chooses which plane is in front.
+CVideo..SetMixMode	Switches blending of the two planes on or off.
+CVideo..SwapPlanes	Puts the back plane in front.
+CVideo..SetType	Sets a plane's picture coding, such as DYUV or CLUT.
+CVideo..Dissolve	Fades from one plane to the other in up to 64 steps.
+CVideo..MatteMix	Writes the brightness of both planes into every line for one step of a dissolve.
+CVideo..ClearMattes	Removes those instructions afterwards.

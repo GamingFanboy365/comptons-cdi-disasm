@@ -47,7 +47,15 @@ introduces a code: `7F` ends the line, values below `80` pick a style, and `80` 
 - Sound: mono ADPCM at 18.9 kHz (coding byte 0x04).
 - Slide show: `u16` slide count at 8, then 24-byte slides from 12: `u32` number, width, height, sector offset, and sector
   count at 14. The narration sectors follow in the same range.
-- `HELP`: 16 interleaved audio channels. `*.RTR`: animation with sound. Neither is extracted yet.
+- `HELP`: 82 spoken messages on 16 interleaved audio channels. `BIN` 2 in resource segment 0 lists them as `s16` number,
+  first sector, channel. Each runs to a sector with the end-of-record bit. The table accounts for every audio sector.
+- `[FS]TimeMach*.RTR`: one frame per 5 sectors (15 a second), on channels 0, 1 and 2 in turn; the rest is filler. Sound is
+  on channel 3. A frame is `u16` number, `u8` count of click boxes, `u8` time period (`FF` for none), up to three boxes of
+  four `s16` from 6, and from 30 an RL7 picture, 384x112, shown from screen line 77. The coding byte says DYUV, but it is RL7.
+  After it comes the tag `IDAT`, a `u32` length and the same picture again as far as it fits. Nothing reads that copy.
+- `BIN` 256 and 257 in segment 9 give the frame where each of the 29 periods starts, for the fast and slow films.
+- `DISCANIMATIONS.RTR`: six menu icons as raw 128-colour pixels, about 12.5 frames a second, sound on channel 2. `BIN` 256 in
+  segment 1 lists them as `u32` first sector, `u16` width and height, `u32` frame size.
 
 ## `ATLAS.DAT`
 

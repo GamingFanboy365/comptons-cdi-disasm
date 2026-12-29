@@ -4,10 +4,10 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 
 | Goal | Progress | Measured as |
 |---|---|---|
-| **Overall** | `################....`  83.5% | plain average of the next three rows |
+| **Overall** | `###################.`  99.1% | plain average of the next three rows |
 | Disassembly | `####################` 100.0% | 203,422 of 203,422 bytes in modules that rebuild byte for byte |
-| Understanding | `############........`  61.3% | 443 of 723 named functions described in [functions.tsv](docs/functions.tsv); 104 of those are trivial (system call wrappers, empty methods) |
-| Assets | `#################...`  89.3% | 272,014 of 304,495 `COMPTON` sectors in files the extractor decodes |
+| Understanding | `####################` 100.0% | 723 of 723 named functions described in [functions.tsv](docs/functions.tsv); 114 of those are trivial (system call wrappers, empty methods) |
+| Assets | `###################.`  97.2% | 295,919 of 304,495 `COMPTON` sectors in files the extractor decodes |
 | 3DS port (`.3dsx`) | `....................`   0.0% | not started; planned after the disassembly |
 
 ## Modules
@@ -20,14 +20,14 @@ Written by `tools/progress.py` from a real disc image; do not edit by hand.
 
 Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept as raw words are instructions GNU as would encode differently; the instruction is in the comment.
 
-"Matching" does not mean "understood". The function names come from the symbol file on the disc, so the Understanding row is the honest one.
+"Matching" does not mean "understood". The function names come from the symbol file on the disc, so the Understanding row matters more. It counts functions with a one-line description, written from reading the code, some of it only in outline. None has been checked by running the program.
 
 ## Asset files
 
 | File | Sectors | Extracted |
 |---|--:|---|
 | `comptonres.rsrc` | 1,280 | yes |
-| `DISCANIMATIONS.RTR` | 1,564 | no |
+| `DISCANIMATIONS.RTR` | 1,564 | yes |
 | `ARTICLES` | 29,027 | yes |
 | `DICTIONARY` | 16,569 | yes |
 | `TIMELINE` | 928 | yes |
@@ -35,14 +35,14 @@ Header parity and CRC are computed by `tools/build.py`, not copied. Bytes kept a
 | `SEARCH` | 8,542 | index only |
 | `ATLAS.DAT` | 213 | yes |
 | `ATLAS_LABELS` | 34 | index only |
-| `FTimeMachFuture.RTR` | 3,217 | no |
-| `FTimeMachPast.RTR` | 3,217 | no |
-| `STimeMachFuture.RTR` | 6,529 | no |
-| `STimeMachPast.RTR` | 6,529 | no |
+| `FTimeMachFuture.RTR` | 3,217 | yes |
+| `FTimeMachPast.RTR` | 3,217 | yes |
+| `STimeMachFuture.RTR` | 6,529 | yes |
+| `STimeMachPast.RTR` | 6,529 | yes |
 | `SLIDESHOWS` | 26,129 | yes |
 | `SOUNDS` | 12,429 | yes |
 | `PICTURES` | 77,842 | yes |
 | `CREDITS` | 684 | yes |
-| `HELP` | 2,849 | no |
+| `HELP` | 2,849 | yes |
 | `MOVIES` | 83,802 | yes |
 | `ANIMATIONS` | 22,331 | yes |

@@ -4,7 +4,8 @@
     extract.py DISC OUTDIR [what ...]
 
 DISC is your own dump: a raw .bin, or a .chd if MAME's chdman is installed.
-what: files text pictures sounds slideshows movies resources atlas   (default: all)
+what: files text pictures sounds slideshows movies resources atlas
+      timemachine icons help   (default: all)
 Movies become .mp4 when ffmpeg is installed, otherwise numbered PNG frames and a .wav.
 """
 import os
@@ -22,7 +23,7 @@ from PIL import Image
 
 from cdicodecs import dyuv_rgb, rl7, unpack_bw, unpack_dyuv, xa_mono
 import atlas
-from cdidisc import AUDIO, VIDEO, Disc
+from cdidisc import AUDIO, EOR, TRIGGER, VIDEO, Disc
 from compton import Container, Database
 
 RATE = 18900
@@ -183,6 +184,26 @@ def do_slides(job):
     return 1
 
 
+def encode(base, frames, rate):
+    """RGB frames, with base.wav if there is one, to base.mp4; without ffmpeg, to a folder of PNGs."""
+    if not shutil.which("ffmpeg"):
+        os.makedirs(base, exist_ok=True)
+        for i, x in enumerate(frames):
+            save(x, os.path.join(base, "%05d.png" % i))
+        return
+    h, w = frames[0].shape[:2]
+    if h % 2 or w % 2:  # yuv420p needs even sizes
+        frames = [np.pad(x, ((0, h % 2), (0, w % 2), (0, 0)), "edge") for x in frames]
+        h, w = frames[0].shape[:2]
+    sound = ["-i", base + ".wav"] if os.path.exists(base + ".wav") else []
+    p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
+                          "-s", "%dx%d" % (w, h), "-r", str(rate), "-i", "-"] + sound +
+                         ["-pix_fmt", "yuv420p", "-crf", "16", base + ".mp4"], stdin=subprocess.PIPE)
+    p.communicate(b"".join(x.tobytes() for x in frames))
+    if p.returncode == 0 and sound:
+        os.unlink(base + ".wav")
+
+
 W, H = 136, 90  # forced by CMovie..GotoMovie, whatever the index record says
 
 
@@ -205,17 +226,7 @@ def do_movie(job):
     frames = [dyuv_rgb(unpack_dyuv(x, W, H)) for x in frames if len(x) >= W * H * 3 // 4]
     base = os.path.join(out, safe(key))
     wav(base + ".wav", aud)
-    if shutil.which("ffmpeg"):
-        p = subprocess.Popen(["ffmpeg", "-loglevel", "error", "-y", "-f", "rawvideo", "-pix_fmt", "rgb24",
-                              "-s", "%dx%d" % (W, H), "-r", "15", "-i", "-", "-i", base + ".wav",
-                              "-pix_fmt", "yuv420p", "-crf", "16", base + ".mp4"], stdin=subprocess.PIPE)
-        p.communicate(b"".join(x.tobytes() for x in frames))
-        if p.returncode == 0:
-            os.unlink(base + ".wav")
-    else:
-        os.makedirs(base, exist_ok=True)
-        for i, x in enumerate(frames):
-            save(x, os.path.join(base, "%05d.png" % i))
+    encode(base, frames, 15)
     return len(frames)
 
 
@@ -234,6 +245,75 @@ def resources():
 
 # Art that needs a palette other than 256: matched by eye against the main menu and title screen.
 PALETTE = {(1, 1024): 257, (1, 2000): 258}
+
+
+def resource(seg, kind, num):
+    return next(b for s, t, i, _, _, b in resources() if (s, t, i) == (seg, kind, num))
+
+
+def palette(seg, num):
+    b = resource(seg, "PLTE", num)
+    return np.frombuffer(b[4:4 + (len(b) - 4) // 3 * 3], np.uint8).reshape(-1, 3)
+
+
+def do_travel(job):
+    """Time machine: five sectors a frame, whose video sectors hold u16 frame number, u8 count of click boxes,
+    u8 time period, up to three boxes from 6, and from 30 a 384x112 RL7 picture (CTimeMachTravel..LinkFrame)."""
+    name, out = job
+    f, pal = C[name], palette(9, 257)
+    frames, aud = [], []
+    for i in range(0, f.count, 5):
+        x = b""
+        for j in range(i, min(i + 5, f.count)):
+            sm = C.sub(f, j)[2]
+            if sm & AUDIO:
+                aud.append(C.data(f, j))
+            elif sm & VIDEO:
+                x += C.data(f, j)
+        if x:
+            frames.append(pal[np.minimum(rl7(x[30:], 384, 112), len(pal) - 1)])
+    base = os.path.join(out, name.split(".")[0])
+    wav(base + ".wav", aud)
+    encode(base, frames, 15)
+    return len(frames)
+
+
+def do_icon(job):
+    """A main menu icon: BIN 256 gives u32 first sector, u16 width, height, u32 frame size (raw pixels)."""
+    n, out = job
+    f, pal = C["DISCANIMATIONS.RTR"], palette(1, 257)
+    at, w, h, size = struct.unpack_from(">IHHI", resource(1, "BIN", 256), 12 * n)
+    frames, aud, buf = [], [], b""
+    for i in range(at, f.count):
+        sm = C.sub(f, i)[2]
+        if sm & AUDIO:
+            aud.append(C.data(f, i))
+        elif sm & VIDEO:
+            buf += C.data(f, i)
+            if sm & TRIGGER:  # last sector of the frame
+                frames.append(pal[np.minimum(np.frombuffer(buf[:w * h], np.uint8), len(pal) - 1)].reshape(h, w, 3))
+                buf = b""
+        if sm & EOR:
+            break
+    base = os.path.join(out, "menu_icon_%d" % n)
+    wav(base + ".wav", aud)
+    encode(base, frames, 12.5)
+    return len(frames)
+
+
+def do_help(job):
+    """Spoken help: BIN 2 in segment 0 lists (number, first sector, channel); each runs to its end-of-record."""
+    num, i, ch, out = job
+    f, aud = C["HELP"], []
+    while i < f.count:
+        _, c, sm, _ = C.sub(f, i)
+        if c == ch and sm & AUDIO:
+            aud.append(C.data(f, i))
+            if sm & EOR:
+                break
+        i += 1
+    wav(os.path.join(out, "help_%04d.wav" % num), aud)
+    return 1
 
 
 def do_resources(out):
@@ -266,7 +346,7 @@ def main():
     if len(sys.argv) < 3:
         raise SystemExit(__doc__)
     path, out = sys.argv[1:3]
-    what = set(sys.argv[3:]) or set("files text pictures sounds slideshows movies resources atlas".split())
+    what = set(sys.argv[3:]) or set("files text pictures sounds slideshows movies resources atlas timemachine icons help".split())
     tmp = None
     if path.lower().endswith(".chd"):
         tmp = tempfile.TemporaryDirectory()
@@ -304,6 +384,16 @@ def main():
             mj = [(n, r.sector, r.nsect, r.key, mk(n.lower())) for n in ("MOVIES", "ANIMATIONS")
                   for r in Database(C, C[n])]
             jobs.append(("movie frames", pool.map_async(do_movie, mj, 1), sum))
+        if "timemachine" in what:
+            d = mk("timemachine")
+            jobs.append(("time machine frames", pool.map_async(do_travel, [(x.name, d) for x in C.files
+                        if "TimeMach" in x.name], 1), sum))
+        if "icons" in what:
+            jobs.append(("menu icon frames", pool.map_async(do_icon, [(n, mk("icons")) for n in range(6)], 1), sum))
+        if "help" in what:
+            d, t = mk("help"), resource(0, "BIN", 2)
+            hj = [struct.unpack_from(">3H", t, p) + (d,) for p in range(0, len(t) - 5, 6)]
+            jobs.append(("help messages", pool.map_async(do_help, hj, 4), len))
         if "slideshows" in what:
             sj = [(n, r.sector, r.nsect, r.key, mk("slideshows")) for n in ("SLIDESHOWS", "CREDITS")
                   for r in Database(C, C[n])]
